@@ -47,6 +47,7 @@ main{flex:1;display:flex;flex-direction:column}
 .day{padding:20px 16px;display:grid;gap:12px;border-bottom:1px solid light-dark(#e6d3b3,#4d3221)}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%}.wk span{height:38px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--card);color:var(--soft)}.wk .td{outline:2px solid var(--gold);outline-offset:-2px}.wk .on{background:var(--gold);color:#3a2113;font-weight:600}
 textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);-webkit-user-select:text}
+[hidden]{display:none!important}
 .lvl{padding:20px 16px;border-bottom:1px solid light-dark(#e6d3b3,#4d3221)}
 .lvl header{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}
 .lvl header svg{width:52px;height:52px}
@@ -2017,7 +2018,7 @@ const flee=g=>{const M=g.moves({verbose:true}),c=q=>{const x='abcdefgh'.indexOf(
 const pc=(t,w)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${w?'w':'b'}${t}"/></svg>`;
 const $=s=>document.querySelector(s),m=$('#m'),n=$('#n');
 const KEY='chessschool1';
-let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0};
+let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w'};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Інтервальне повторення: b — сходинка, d — коли повернути
@@ -2194,7 +2195,7 @@ function find(g,d,a,b){
  return best}
 function think(g,k){
  const M=g.moves({verbose:true});if(Math.random()<[.4,.12,0][k])return M[Math.random()*M.length|0];
- let best=-1e9,r=M[0];for(const v of M){g.move(v);const s=find(g,k,k>1?best-13:-1e9,1e9)+Math.random()*12;g.undo();if(s>best){best=s;r=v}}return r}
+ const B=g.turn()==='b';let best=B?-1e9:1e9,r=M[0];for(const v of M){g.move(v);const s=find(g,k,B&&k>1?best-13:-1e9,!B&&k>1?best+13:1e9)+(B?1:-1)*Math.random()*12;g.undo();if(B?s>best:s<best){best=s;r=v}}return r}
 function loose(g){
  const out=[];
  for(const v of g.moves({verbose:true}))if(v.captured&&V[v.captured]>=300){
@@ -2205,16 +2206,17 @@ function loose(g){
 function play(){
  tabs('play');const g=new Chess();
  for(const x of S.mv)if(!g.move(x))break;
- show(`<div class="top pad"><h2>Партія з ботом</h2><p class="soft">Ти граєш білими</p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div class="seg" role="group" aria-label="Сила бота">${['Легкий','Середній','Сильний'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div></div>`);
+ show(`<div class="top pad"><h2>Партія з ботом</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div class="seg" role="group" aria-label="Сила бота">${['Легкий','Середній','Сильний'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div></div>`);
  const my=run;let last=null,busy=false,timer;
  const say=(c,t,x='')=>$('#s').innerHTML=`<b class="${c}">${t}</b>${x}`;
  const seg=()=>m.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.bot));
  const store=()=>{S.mv=g.history();save()};
- const draw=()=>{const h=g.history({verbose:true}),l=h[h.length-1];last=l?[l.from,l.to]:null;board($('#b'),g,{last,move:busy||g.game_over()?null:mv})};
+ const mine=()=>g.turn()===S.side,ask=on=>{$('#col').hidden=!on};
+ const draw=()=>{const h=g.history({verbose:true}),l=h[h.length-1];last=l?[l.from,l.to]:null;$('#who').textContent=S.side==='w'?'Ти граєш білими':'Ти граєш чорними';m.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.side));board($('#b'),g,{last,side:S.side,move:busy||g.game_over()?null:mv})};
  const over=()=>{if(!g.game_over())return false;
-  const win=g.in_checkmate()&&g.turn()==='b';
+  const win=g.in_checkmate()&&!mine();
   say(win?'good':'',g.in_checkmate()?(win?'Мат! Перемога твоя':'Мат. Цього разу сильніший бот'):'Нічия',win?'Спробуй сильнішого суперника.':'Поверни хід і пошукай, де можна було інакше.');return true};
- const count=()=>{S.games++;if(g.in_checkmate()&&g.turn()==='b')S.wins++;save()};
+ const count=()=>{S.games++;if(g.in_checkmate()&&!mine())S.wins++;save()};
  function reply(warn){
   busy=true;draw();
   timer=setTimeout(()=>{if(my!==run)return;const v=think(g,S.bot);g.move(v);busy=false;store();draw();
@@ -2222,16 +2224,19 @@ function play(){
    if(warn&&v.to===warn.to)say('no',`Бот забрав: ${NAME[warn.captured]} ${warn.to}`,'Ця фігура була під боєм. Можеш повернути хід.');
    else if(g.in_check())say('no','Тобі шах','Відійди королем, закрийся або забери фігуру.');
    else say('','Твій хід','Перевір, чи всі твої фігури захищені.')},warn?1500:450)}
- function mv(v){g.move(v);store();
+ function mv(v){g.move(v);store();ask(false);
   if(g.game_over()){draw();over();return count()}
   const w=loose(g);
   if(w)say('no',`Обережно: ${NAME[w.captured]} ${w.to} під боєм`,'Встигнеш повернути хід, поки бот думає.');else say('','Бот думає…');
   reply(w)}
- $('#u').onclick=()=>{clearTimeout(timer);busy=false;if(!g.history().length)return;g.undo();if(g.turn()==='b')g.undo();store();draw();say('','Хід повернуто','Спробуй інший план.')};
- $('#w').onclick=()=>{clearTimeout(timer);busy=false;g.reset();store();draw();say('','Нова партія','Почни з центру: e4 або d4.')};
+ $('#u').onclick=()=>{const own=S.side==='w'?0:1;if(g.history().length<=own)return;clearTimeout(timer);busy=false;g.undo();if(!mine())g.undo();store();draw();ask(g.history().length<=own);say('','Хід повернуто','Спробуй інший план.')};
+ $('#w').onclick=()=>{ask(true);say('','Нова партія','Обери колір, і почнемо спочатку.')};
+ const start=c=>{clearTimeout(timer);busy=false;S.side=c==='r'?(Math.random()<.5?'w':'b'):c;g.reset();store();ask(S.side==='w');
+  if(S.side==='w'){draw();say('','Твій хід','Почни з центру: e4 або d4.')}else{say('','Ти граєш чорними','Бот ходить першим.');reply()}};
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>start(b.dataset.c));
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.bot=+b.dataset.k;save();seg()});
- seg();draw();
- if(!over()){if(g.turn()==='b')reply();else say('','Твій хід',g.history().length?'Продовжуємо партію.':'Почни з центру: e4 або d4.')}
+ seg();ask(!g.history().length);draw();
+ if(!over()){if(!mine())reply();else say('','Твій хід',g.history().length?'Продовжуємо партію.':'Почни з центру: e4 або d4.')}
 }
 
 const FIG={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘'},fig=m=>m.replace(/[KQRBN]/g,c=>FIG[c]+'\uFE0E');
@@ -2293,7 +2298,7 @@ function unpack(t){
  for(const[k,v]of Object.entries(o.rev||{}))if(item(k)&&v&&/^\d{4}-\d\d-\d\d$/.test(v.d))R[k]={b:Math.min(num(v.b),4),d:v.d};
  return{lvl:LEVELS[o.lvl]?+o.lvl:0,done:keep(o.done,k=>Object.hasOwn(LESSONS,k)),th:keep(o.th,k=>lines.includes(k)),rev:R,day:null,
   log:(Array.isArray(o.log)?o.log:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).slice(-60),tries:num(o.tries),first:num(o.first),games:num(o.games),wins:num(o.wins),
-  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2)};
+  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),side:o.side==='b'?'b':'w'};
 }
 function stats(){
  tabs('stats');const L=LEVELS[S.lvl],all=Object.keys(LESSONS).length;
