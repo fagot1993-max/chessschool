@@ -36,7 +36,13 @@ main{flex:1;display:flex;flex-direction:column}
 .board .d{background-color:var(--dk)}.board .last{box-shadow:inset 0 0 0 99px #f0962a66}
 .board .sel{box-shadow:inset 0 0 0 99px #f0962acc}
 .board .mark{box-shadow:inset 0 0 0 4px #f0962a}
-.board svg{position:absolute;inset:1%;width:98%;height:98%}
+.board{position:relative}.board button svg{position:absolute;inset:1%;width:98%;height:98%}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;flex:none;box-shadow:0 1px 3px #0006}.bd em{font:700 13px/1 "Golos Text",sans-serif;font-style:normal}.bd.brill{border-radius:5px;transform:rotate(45deg) scale(.86)}.bd.brill em{transform:rotate(-45deg)}.ov .bd{position:absolute}
+.pk{pointer-events:auto;background:#2c150acc;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px;align-content:center;color:#fff;text-align:center}.pk b{grid-column:1/-1;font-size:18px}.pk button{border-radius:12px;background:var(--lt)!important}
+.gr{display:block;width:100%;height:52px}.mv sup{font-weight:700;margin-left:2px}.mv [aria-current] sup{color:inherit!important}
+.ac{display:grid;grid-template-columns:1fr 1fr;padding:0 16px 16px;gap:12px}.ac strong{display:block;font:700 40px/1.1 "Fira Sans Condensed",sans-serif}
+.kt{display:grid;grid-template-columns:1fr 44px 44px;gap:10px 4px;align-items:center}.kt b{text-align:center}.kt span:not(.bd){display:flex;align-items:center;gap:10px}
 .board .can::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#4a2812aa}
 .board .can.has::after{inset:4%;background:none;border:4px solid #4a2812cc}
 .board i{position:absolute;font:600 11px/1 "Golos Text",sans-serif;color:#4a2812;pointer-events:none}
@@ -1845,7 +1851,7 @@ const LEVELS=[
  {r:'800–1200',n:'Тактик',p:'b',les:['fork','pin','disc','open'],plan:'Знищення захисника, заманювання, пастки в дебюті'},
  {r:'1200–1600',n:'Стратег',p:'r',les:['mate2','plan','pawns'],plan:'Турові закінчення, ізольований пішак, атака на короля'},
  {r:'1600–2000',n:'Майстерня',p:'q',les:['rook','calc','save'],plan:'Ізольований пішак, жертва якості, тихі ходи в атаці'},
- {r:'2000+',n:'Шлях майстра',p:'k',les:[],plan:'Профілактика, складні закінчення, свої партії'}];
+ {r:'2000+',n:'Шлях майстра',p:'k',les:['etude','kings','fine'],plan:'Профілактика, позиційні жертви, складні турові закінчення'}];
 const TEST=[
  {fen:'4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1',line:['Rxd5'],t:'Знайди найкращий хід білих'},
  {fen:'6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',mate:1,line:['Re8#'],t:'Білі ставлять мат в 1 хід'},
@@ -1950,6 +1956,17 @@ save:{n:'Врятуй партію',s:[
  {fen:'5rk1/5p1p/8/7Q/8/8/r1r2PPP/6K1 w - - 0 1',line:['Qg5+','Kh8','Qf6+','Kg8','Qg5+'],t:'Чорні ось-ось поставлять мат. Знайди нічию',next:'Продовжуй шахувати',h:'Король чорних голий. Не давай йому перепочити.',x:'Вічний шах. Він рятує навіть тоді, коли в суперника величезна перевага.'},
  {fen:'6k1/5pp1/1q6/8/8/7p/7P/R6K w - - 0 1',line:['Ra8+','Kh7','Rh8+'],t:'Шалена тура',next:'А тепер віддай туру!',h:'У твого короля немає ходів. Що буде, якщо зникне й тура?',x:'Якщо чорні візьмуть туру, буде пат. Тура шахуватиме далі, доки її не заберуть.'},
  {fen:'8/8/8/8/3kp3/1R6/r7/4K3 w - - 0 1',line:[['Rg3','Rh3'],'e3',['Rg8','Rh8']],t:'Захист Філідора',no:'Потренуй саме план Філідора: тура на третьому ряду, потім шахи здалеку.',next:'Пішак пішов, і королю ніде сховатися. Шахуй ззаду!',h:'Тримай третій ряд, доки пішак не ступить на нього.',x:'Спершу тура не пускала короля на третій ряд, а коли пішак пішов уперед, вона атакує короля з тилу. Нічия.'}]},
+etude:{n:'Етюди, що змінили шахи',s:[
+ {fen:'7K/8/k1P5/7p/8/8/8/8 w - - 0 1',line:['Kg7','h4','Kf6','Kb6','Ke5'],t:'Етюд Реті. Білі рятуються',next:'Далі тією ж діагоналлю',no:'Так пішак утече або твій загине. Потрібен хід, що служить двом цілям.',h:'Іди королем по діагоналі: ближче і до свого пішака, і до чужого.',x:'Нічия! Якщо чорні візьмуть c6, король зайде на f4 і зупинить пішака h. Якщо ні, він піде на d6 і проведе свого. Ріхард Реті, 1921 рік.'},
+ {fen:'8/8/1KP5/3r4/8/8/8/k7 w - - 0 1',line:['c7','Rd6+','Kb5','Rd5+','Kb4','Rd4+','Kb3','Rd3+','Kc2','Rd4','c8=R','Ra4','Kb3'],t:'Етюд Сааведри. Білі виграють',next:'Далі. Уважно з кожним полем',no:'Не той шлях. Пильнуй зв\'язку по лінії c і пат наприкінці.',h:'Король спускається до c2, уникаючи лінії c. А перетворення тут незвичайне: що буде на c4 після ферзя?',x:'c8=Q Rc4+! Qxc4 був би пат. Тому тура! Тепер загрожує і мат на a1, і взяття на a4. Один із найвідоміших етюдів, 1895 рік.'}]},
+kings:{n:'Полювання на короля',s:[
+ {fen:'1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 1',line:['Qxd7+','Kxd7','Bf5+','Ke8','Bd7+','Kf8','Bxe7#'],t:'Вічнозелена партія. Мат у 4 ходи',next:'Продовжуй: кожен хід із шахом',h:'Почни з жертви ферзя на d7, далі працюють обидва слони й тура.',x:'Адольф Андерсен проти Жана Дюфрена, Берлін, 1852 рік.'},
+ {fen:'5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 0 1',side:'b',line:['Qg3'],t:'Хід чорних. Знайди удар Маршалла',no:'Чорні й так виграють, але тут є хід, після якого суперник одразу здався.',h:'Постав ферзя туди, де його можна взяти трьома способами.',x:'Хоч чим би білі взяли ферзя, вони або отримають мат, або залишаться без фігури. Левицький проти Маршалла, Бреслау, 1912 рік.'},
+ {fen:'rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 0 1',line:['Qxh7+','Kxh7','Nxf6+','Kh6','Neg4+','Kg5','h4+','Kf4','g3+','Kf3','Be2+','Kg2','Rh2+','Kg1',['Kd2#','O-O-O#']],t:'Виведи короля через усю дошку',next:'Є! Жени далі',no:'Можливо, теж непогано, але знайди шлях Ласкера.',h:'Спершу ферзь жертвує собою на h7, потім подвійний шах конем. Далі лише шахи.',x:'Король дійшов з g8 до g1 і отримав мат. Едуард Ласкер проти Джорджа Томаса, Лондон, 1912 рік.'}]},
+fine:{n:'Тонкі закінчення',s:[
+ {fen:'2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1',line:[['Kc4','Kd4'],'Kd8',['Kd4','Kc4'],'Kc8','Kd5'],t:'Передай хід супернику',next:'Продовжуй трикутник',no:'Нічого не псує, але виграш дає саме трикутник: c4, d4 і назад на d5.',h:'Пройди трикутник: Kc4, Kd4, Kd5. Король чорних так не вміє.',x:'Та сама позиція, але тепер хід чорних, і вони мусять поступитися. Це трикутник, або втрата темпу.'},
+ {fen:'8/2b5/8/6kp/3K4/8/8/8 w - - 0 1',line:['Ke3','Kg4','Kf2','h4',['Kg1','Kg2','Kf1']],t:'Врятуйся без фігури',next:'Ще крок до кута',h:'Слон чорних ходить темними полями, а поле h1 світле. Біжи в кут.',x:'Нічия: слон не того кольору не вижене короля з h1. Пам\'ятай про це і тоді, коли зайвий слон у тебе.'},
+ {fen:'8/8/8/4k3/8/8/8/2B1KB2 w - - 0 1',duel:1,t:'Іспит: мат двома слонами',i:'Слони поруч будують стіну з діагоналей. Зажени короля в кут і допоможи своїм. Вистачить близько 25 ходів.',h:'Тримай слонів на сусідніх діагоналях і весь час підводь короля. Мат можливий лише в куті.',x:'Чиста техніка. Не кожен сильний гравець зробить це з першої спроби.'}]},
 fork:{n:'Вилка',s:[
  {fen:'q3k3/2N2ppp/8/8/8/8/5PPP/6K1 b - - 0 1',mark:['a8','e8'],t:'Один хід, дві цілі',x:'Кінь c7 напав одразу на короля й ферзя. Урятувати обох чорні не встигнуть. Це і є вилка.'},
  {fen:'q3k3/5ppp/8/1N6/8/8/5PPP/6K1 w - - 0 1',line:['Nc7+','Kd7','Nxa8'],t:'Зроби королівську вилку',h:'З якого поля кінь дістане і до e8, і до a8?',x:'Шах змусив короля відійти, і ферзь дістався тобі.'},
@@ -2018,7 +2035,7 @@ const flee=g=>{const M=g.moves({verbose:true}),c=q=>{const x='abcdefgh'.indexOf(
 const pc=(t,w)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${w?'w':'b'}${t}"/></svg>`;
 const $=s=>document.querySelector(s),m=$('#m'),n=$('#n');
 const KEY='chessschool1';
-let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w'};
+let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w',my:[],hist:[]};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Інтервальне повторення: b — сходинка, d — коли повернути
@@ -2032,11 +2049,13 @@ function pick(skip=[]){
  const add=(A,id)=>{if(skip.includes(id))return;const o=S.rev[id];A.push({id,p:!o?2:o.d>t?3:o.b?1:0,d:o?o.d:'',r:Math.random()})};
  LEVELS.forEach((l,i)=>l.les.forEach(k=>{if(S.done[k]||i<S.lvl)LESSONS[k].s.forEach((x,j)=>{if(x.line)add(P,k+':'+j)})}));
  THEORY.forEach(o=>o.v.forEach((v,i)=>{if(S.th[key(o,i)])add(T,'T:'+o.id+':'+i)}));
+ S.my.forEach(q=>add(P,'G:'+q.id));
  const by=(a,b)=>a.p-b.p||(a.d<b.d?-1:a.d>b.d?1:a.r-b.r);P.sort(by);T.sort(by);
  const th=T.filter(x=>x.p<3).slice(0,1);
  return [...P.slice(0,5-th.length),...th].map(x=>x.id);
 }
-const item=id=>{const a=id.split(':');if(a[0]==='T'){const o=THEORY.find(x=>x.id===a[1]);return o&&o.v[+a[2]]?{id,o,li:+a[2]}:null}
+const item=id=>{const a=id.split(':');if(a[0]==='G'){const q=S.my.find(x=>x.id===a[1]);return q?{id,fen:q.fen,side:q.side,line:[q.line],t:'Із твоєї партії: знайди кращий хід',h:`Ходить ${NAME[new Chess(q.fen).move(q.line[0])?.piece]}.`,x:`У партії ти зіграв ${fig(q.pl)}. Тепер ти знаєш кращий хід.`}:null}
+ if(a[0]==='T'){const o=THEORY.find(x=>x.id===a[1]);return o&&o.v[+a[2]]?{id,o,li:+a[2]}:null}
  const l=LESSONS[a[0]],x=l&&l.s[+a[1]];return x&&x.line?{...x,id}:null};
 function daily(more){
  if(more||!S.day||S.day.d!==day()){const ids=pick(more&&S.day?S.day.ids:[]);if(!ids.length)return learn();S.day={d:day(),ids,i:0,ok:0};save()}
@@ -2063,14 +2082,19 @@ function board(el,g,o={}){
    if(can.includes(q))c.push('can');if(p)c.push('has');
    h+=`<button data-q="${q}" class="${c.join(' ')}" aria-label="${q}${p?', '+(p.color==='w'?'білі: ':'чорні: ')+NAME[p.type]:''}${st?', зірка':''}">${st?STAR:''}${p?pc(p.type,p.color==='w'):''}${z?'':`<i class="r">${r}</i>`}${y<7?'':`<i class="f">${F[f]}</i>`}</button>`;
   }
+  const xy=q=>{const f=F.indexOf(q[0]),r=q[1]-1;return o.side==='b'?[7-f,r]:[f,7-r]};
+  if(o.badge){const[x,y]=xy(o.badge[0]);h+=`<div class="ov">${badge(o.badge[1],`left:${Math.min(x*12.5+8.3,93.5)}%;top:${Math.max(y*12.5-2.5,.4)}%`)}</div>`}
+  if(o.arrow){const[a,b]=xy(o.arrow.slice(0,2)),[c,d]=xy(o.arrow.slice(2,4)),L=Math.hypot(c-a,d-b),X=(c-a)/L,Y=(d-b)/L,ex=c+.5-X*.42,ey=d+.5-Y*.42;h+=`<svg class="ov" viewBox="0 0 8 8" aria-hidden="true"><g fill="#4f7f35" stroke="#4f7f35" opacity=".88"><path d="M${a+.5+X*.25} ${b+.5+Y*.25}L${ex} ${ey}" stroke-width=".17" stroke-linecap="round"/><path stroke="none" d="M${ex+X*.36} ${ey+Y*.36}L${ex-Y*.24} ${ey+X*.24}L${ex+Y*.24} ${ey-X*.24}z"/></g></svg>`}
   el.innerHTML=h;
  };
  el.onclick=e=>{
   const b=e.target.closest('[data-q]');if(!b||!o.move)return;
   const q=b.dataset.q,p=g.get(q);
   if(sel&&sel!==q){
-   const mv=g.moves({square:sel,verbose:true}).find(x=>x.to===q&&(!x.promotion||x.promotion==='q'));
-   if(mv){sel=null;o.move(mv);return}
+   const all=g.moves({square:sel,verbose:true}).filter(x=>x.to===q);
+   if(all.length>1){el.insertAdjacentHTML('beforeend',`<div class="ov pk"><b>На кого перетворити?</b>${'qrbn'.split('').map(t=>`<button data-p="${t}" aria-label="${NAME[t]}">${pc(t,g.turn()==='w')}</button>`).join('')}</div>`);
+    el.querySelector('.pk').onclick=e=>{e.stopPropagation();const t=e.target.closest('[data-p]');sel=null;if(t)o.move(all.find(x=>x.promotion===t.dataset.p));else draw()};return}
+   if(all[0]){sel=null;o.move(all[0]);return}
   }
   const me=o.side||'w';sel=p&&(!o.who||p.type===o.who)&&p.color===me&&g.turn()===me&&sel!==q?q:null;draw();
  };
@@ -2097,12 +2121,12 @@ function steps(list,id,from=0){
  function step(){
   const s=list[i];if(!s)return end();
   if(s.o)return opening(s.o,1,s.li,0,{t:`Тренування, ${i+1} з ${list.length}`,done:ok=>{if(ok)S.day.ok++;next()}});
-  const g=new Chess(s.fen);let at=0,miss=false,last=null,lock=false,stars=s.stars;
+  const g=new Chess(s.fen);let at=0,miss=false,last=null,lock=false,stars=s.stars,hm=null,hn=0;
   show(`<div class="top"><div class="bar"><button id="x" aria-label="Закрити">×</button><div class="track"><b style="width:${i/list.length*100}%"></b></div><span>${i+1} з ${list.length}</span></div><div class="pad" style="padding-top:8px"><h2>${s.t}</h2></div></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><div id="a"></div></div>`);
   const my=run,say=(c,t,x)=>$('#s').innerHTML=`<b class="${c}">${t}</b>${x||''}`;
   const btn=(t,f,c='go')=>{$('#a').innerHTML=`<button class="${c}" id="g">${t}</button>`;$('#g').onclick=f};
   $('#x').onclick=exit;
-  const draw=()=>board($('#b'),g,{last,mark:s.mark,who:s.who,stars,move:lock?null:s.stars?take:s.duel?duel:s.line?mv:null});
+  const draw=()=>board($('#b'),g,{last,mark:hm||s.mark,side:s.side,who:s.who,stars,move:lock?null:s.stars?take:s.duel?duel:s.line?mv:null});
   const fin=ok=>{lock=true;draw();
    if(test){if(ok)score++;say(ok?'good':'no',ok?'Правильно':'Не цього разу',ok?'':'Йдемо далі, це лише тест.')}
    else{S.tries++;if(!miss){S.first++;clean++;if(dl)S.day.ok++}rate(s.id||id+':'+i,!miss);save();say('good','Чудово!',s.x)}
@@ -2124,7 +2148,7 @@ function steps(list,id,from=0){
     lock=false;draw();say('','Твій хід',`Зроблено ходів: ${at}`)},450);
   }
   function mv(v){
-   g.move(v);last=[v.from,v.to];
+   hm=null;g.move(v);last=[v.from,v.to];
    const ok=s.mate?g.in_checkmate():[].concat(s.line[at]).includes(v.san);
    if(!ok){
     if(test)return fin(false);
@@ -2133,14 +2157,16 @@ function steps(list,id,from=0){
    }
    at++;
    if(test||s.mate||at>=s.line.length)return fin(true);
-   lock=true;draw();say('good','Так!','Чорні відповідають…');
+   lock=true;draw();say('good','Так!',s.side==='b'?'Білі відповідають…':'Чорні відповідають…');
    setTimeout(()=>{if(my!==run)return;const r=g.move(s.line[at++]);last=[r.from,r.to];lock=false;draw();say('good',s.next||'Тепер забирай здобич')},800);
   }
   draw();
   if(s.stars||s.duel){$('#s').textContent=s.i;btn('Підказка',()=>say('','Підказка',s.h),'alt')}
   else if(!s.line){$('#s').textContent=s.x;btn('Зрозуміло',next)}
-  else{$('#s').textContent='Хід білих. Торкнись фігури, потім поля.';
-   test?btn('Не знаю',()=>fin(false),'alt'):btn('Підказка',()=>{miss=true;say('','Підказка',s.h)},'alt')}
+  else{$('#s').textContent=(s.side==='b'?'Хід чорних':'Хід білих')+'. Торкнись фігури, потім поля.';
+   test?btn('Не знаю',()=>fin(false),'alt'):btn('Підказка',()=>{if(lock)return;miss=true;
+    if(hn++&&hn>1){const v=new Chess(g.fen()).move([].concat(s.line[at])[0]);hm=[v.from,v.to];draw();say('','Ось цей хід',fig(v.san))}
+    else say('','Підказка',s.h+' Натисни ще раз, і покажу хід.')},'alt')}
  }
  function end(){
   if(dl){
@@ -2206,17 +2232,19 @@ function loose(g){
 function play(){
  tabs('play');const g=new Chess();
  for(const x of S.mv)if(!g.move(x))break;
- show(`<div class="top pad"><h2>Партія з ботом</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div class="seg" role="group" aria-label="Сила бота">${['Легкий','Середній','Сильний'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div></div>`);
+ show(`<div class="top pad"><h2>Партія з ботом</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><button class="go" id="rv" hidden>Розібрати партію</button><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div class="seg" role="group" aria-label="Сила бота">${['Легкий','Середній','Сильний'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div>${S.hist.length?`<div><h3>Останні партії</h3>${S.hist.map((h,i)=>`<button class="op" data-h="${i}"><b>${['Поразка','Нічия','Перемога'][h.r]}</b><span>${h.d.slice(8)}.${h.d.slice(5,7)}</span><small>${h.side==='w'?'Білими':'Чорними'}, ходів: ${Math.ceil(h.mv.length/2)}. Розібрати</small></button>`).join('')}</div>`:''}</div>`);
+ $('#rv').onclick=()=>review({mv:g.history(),side:S.side});
+ m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>review(S.hist[b.dataset.h]));
  const my=run;let last=null,busy=false,timer;
  const say=(c,t,x='')=>$('#s').innerHTML=`<b class="${c}">${t}</b>${x}`;
  const seg=()=>m.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.bot));
- const store=()=>{S.mv=g.history();save()};
+ const store=()=>{S.mv=g.history();save();$('#rv').hidden=S.mv.length<6||!g.game_over()&&S.mv.length<16};
  const mine=()=>g.turn()===S.side,ask=on=>{$('#col').hidden=!on};
  const draw=()=>{const h=g.history({verbose:true}),l=h[h.length-1];last=l?[l.from,l.to]:null;$('#who').textContent=S.side==='w'?'Ти граєш білими':'Ти граєш чорними';m.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.side));board($('#b'),g,{last,side:S.side,move:busy||g.game_over()?null:mv})};
  const over=()=>{if(!g.game_over())return false;
   const win=g.in_checkmate()&&!mine();
   say(win?'good':'',g.in_checkmate()?(win?'Мат! Перемога твоя':'Мат. Цього разу сильніший бот'):'Нічия',win?'Спробуй сильнішого суперника.':'Поверни хід і пошукай, де можна було інакше.');return true};
- const count=()=>{S.games++;if(g.in_checkmate()&&!mine())S.wins++;save()};
+ const count=()=>{S.games++;S.hist=[{mv:g.history(),side:S.side,d:day(),r:g.in_checkmate()?(mine()?0:2):1},...S.hist].slice(0,8);if(g.in_checkmate()&&!mine())S.wins++;save()};
  function reply(warn){
   busy=true;draw();
   timer=setTimeout(()=>{if(my!==run)return;const v=think(g,S.bot);g.move(v);busy=false;store();draw();
@@ -2235,7 +2263,7 @@ function play(){
   if(S.side==='w'){draw();say('','Твій хід','Почни з центру: e4 або d4.')}else{say('','Ти граєш чорними','Бот ходить першим.');reply()}};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>start(b.dataset.c));
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.bot=+b.dataset.k;save();seg()});
- seg();ask(!g.history().length);draw();
+ seg();ask(!g.history().length);store();draw();
  if(!over()){if(!mine())reply();else say('','Твій хід',g.history().length?'Продовжуємо партію.':'Почни з центру: e4 або d4.')}
 }
 
@@ -2294,15 +2322,155 @@ function unpack(t){
  const o=JSON.parse(atob(t.trim().replace(/\s+/g,'').replace(/^CS1\./,''))),num=x=>Number.isInteger(x)&&x>=0?x:0,R={};
  if(!o||typeof o!=='object')throw 0;
  const keep=(q,f)=>Object.fromEntries(Object.keys(q||{}).filter(f).map(k=>[k,1]));
- const lines=THEORY.flatMap(o=>o.v.map((v,i)=>key(o,i)));
- for(const[k,v]of Object.entries(o.rev||{}))if(item(k)&&v&&/^\d{4}-\d\d-\d\d$/.test(v.d))R[k]={b:Math.min(num(v.b),4),d:v.d};
+ const lines=THEORY.flatMap(o=>o.v.map((v,i)=>key(o,i))),sn=a=>Array.isArray(a)&&a.length&&a.every(x=>typeof x==='string'&&/^[A-Za-z0-9+#=-]{2,8}$/.test(x)),dt=d=>/^\d{4}-\d\d-\d\d$/.test(d),sd=x=>x==='b'?'b':'w';
+ const my=(Array.isArray(o.my)?o.my:[]).filter(q=>q&&/^[a-z0-9]{1,9}$/.test(q.id)&&new Chess().validate_fen(q.fen).valid&&sn(q.line)&&sn([q.pl])&&new Chess(q.fen).move(q.line[0])).slice(-30).map(q=>({id:q.id,fen:q.fen,line:q.line,side:sd(q.side),pl:q.pl}));
+ const hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&sn(h.mv)&&dt(h.d)&&(g=>h.mv.every(x=>g.move(x)))(new Chess())).slice(0,8).map(h=>({mv:h.mv,side:sd(h.side),d:h.d,r:Math.min(num(h.r),2)}));
+ for(const[k,v]of Object.entries(o.rev||{}))if((item(k)||my.some(q=>'G:'+q.id===k))&&v&&/^\d{4}-\d\d-\d\d$/.test(v.d))R[k]={b:Math.min(num(v.b),4),d:v.d};
  return{lvl:LEVELS[o.lvl]?+o.lvl:0,done:keep(o.done,k=>Object.hasOwn(LESSONS,k)),th:keep(o.th,k=>lines.includes(k)),rev:R,day:null,
   log:(Array.isArray(o.log)?o.log:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).slice(-60),tries:num(o.tries),first:num(o.first),games:num(o.games),wins:num(o.wins),
-  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),side:o.side==='b'?'b':'w'};
+  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),side:o.side==='b'?'b':'w',my,hist};
 }
+/* ---------- Розбір партії ---------- */
+// Рушій Stockfish 10 (GPL-3.0) працює окремим процесом у файлі engine.js
+const Eng={w:null,cb:null,
+ boot(f){return new Promise((ok,no)=>{let w;try{w=new Worker(f)}catch(e){return no(e)}
+  const t=setTimeout(()=>{w.terminate();no()},9000);w.onerror=e=>{clearTimeout(t);w.terminate();no(e)};
+  w.onmessage=e=>{if(String(e.data).startsWith('readyok')){clearTimeout(t);w.onerror=null;w.onmessage=x=>Eng.cb&&Eng.cb(String(x.data));Eng.w=w;ok()}};
+  ['uci','setoption name MultiPV value 2','setoption name Contempt value 0','setoption name Analysis Contempt value Off','isready'].forEach(x=>w.postMessage(x))})},
+ slow:1,async start(){if(!this.w)await this.boot('engine.js').catch(()=>{this.slow=4;return this.boot('engine-asm.js')})},
+ // повертає два найкращі ходи; оцінка завжди з погляду білих
+ ask(fen,deep){return new Promise(ok=>{const L=[],s=fen.split(' ')[1]==='w'?1:-1;
+  this.cb=l=>{const q=l.match(/ multipv (\d) score (cp|mate) (-?\d+).*? pv (.+)/);
+   if(q&&!/score \S+ \S+ \w+bound/.test(l))L[q[1]-1]={c:s*(q[2]==='cp'?+q[3]:(q[3]>0?1:-1)*(10000-Math.abs(q[3]))),v:q[4].split(' ').slice(0,6)};
+   if(l.startsWith('bestmove'))ok(L.filter(Boolean))};
+  this.w.postMessage('position fen '+fen);this.w.postMessage(`go depth ${deep?17:14} movetime ${(deep?1300:450)*this.slow}`)})},
+ stop(){if(this.w){this.w.terminate();this.w=null}}};
+const KIND={
+ brill:['!!','Алмазний хід','#1f8fa8'],great:['!','Чудовий хід','#3f6fae'],best:['★','Найкращий хід','#4f7f35'],fine:['✓','Сильний хід','#6f8f3f'],good:['+','Добрий хід','#7c7a55'],book:['Т','Теорія','#8a5526'],
+ inac:['?!','Неточність','#a87408'],mist:['?','Помилка','#c25a14'],miss:['×','Втрачений шанс','#a8476f'],blun:['??','Груба помилка','#b3203a']};
+const WP=c=>Math.abs(c)>9000?(c>0?100:0):50+50*(2/(1+Math.exp(-.00368208*c))-1);
+const uci=(g,u)=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+const sanOf=(fen,u)=>{const v=uci(new Chess(fen),u);return v?v.san:''};
+const show2=c=>{const a=Math.abs(c),w=c>0?'Білі':'Чорні';return a===10000?'Мат':a>9000?`${w}: мат за ${10000-a}`:a<10?'Рівно':`${w} +${(a/100).toFixed(1)}`};
+const badge=(k,st='')=>`<span class="bd ${k}" style="background:${KIND[k][2]};${st}"><em>${KIND[k][0]}</em></span>`;
+// скільки матеріалу виграє той, хто б'є на полі q
+const see=(g,q)=>{const M=g.moves({verbose:true}).filter(v=>v.to===q&&v.captured).sort((a,b)=>V[a.piece]-V[b.piece]);if(!M.length)return 0;
+ const v=M[0];g.move(v);const s=V[v.captured]-see(g,q);g.undo();return Math.max(0,s)};
+const offered=(fen,v)=>{const g=new Chess(fen);g.move(v);let top=0;
+ for(const q of new Set(g.moves({verbose:true}).filter(x=>x.captured&&x.captured!=='p').map(x=>x.to)))top=Math.max(top,see(g,q));
+ return top-(v.captured?V[v.captured]:0)>=200};
+const hash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+
+function judge(mv,E){
+ const g=new Chess(),R=[];let bookOn=true;const LN=THEORY.flatMap(o=>o.v.map(v=>v.m.map(x=>x[0])));
+ mv.forEach((san,i)=>{
+  const fen=g.fen(),n=g.moves().length,w=g.turn()==='w',v=g.move(san),A=E[i],p=c=>w?WP(c):100-WP(c),u=v.from+v.to+(v.promotion||'');
+  const b=p(A.l[0].c),isBest=A.l[0].v[0]===u,a=isBest?b:Math.min(b,p(E[i+1].c)),d=b-a,sec=A.l[1]?p(A.l[1].c):null,pr=R[i-1];
+  bookOn=bookOn&&LN.some(l=>l.length>i&&mv.slice(0,i+1).every((x,j)=>x===l[j]));
+  let k=d<2?'fine':d<5?'good':d<10?'inac':d<20?'mist':'blun';
+  if(isBest||d<.3)k='best';
+  if(bookOn&&d<10)k='book';
+  else if(n>1&&d<2&&a>=45&&(sec===null||sec<95)&&offered(fen,v))k='brill';
+  else if(isBest&&n>1&&sec!==null&&b-sec>=15&&!(v.captured&&(pr&&pr.v.captured&&pr.v.to===v.to||see(new Chess(fen),v.to)>=100)))k='great';
+  else if(d>=10&&pr&&pr.d>=10&&a>=42)k='miss';
+  if(san.endsWith('#')&&k!=='brill')k='best';
+  R.push({san,v,fen,w,d,b,a,k,best:sanOf(fen,A.l[0].v[0]),bu:A.l[0].v[0],bc:A.l[0].c,c:E[i+1].c,sec,su:A.l[1]&&A.l[1].v[0]});
+ });
+ R.forEach((x,i)=>{x.why=reason(x,E[i+1],i);x.err=['inac','mist','miss','blun'].includes(x.k)});
+ return R}
+function reason(x,N){
+ const F=fig,up=x.w?1:-1,mateFor=x.bc*up>9000,mateAg=x.c*up<-9000,bad=['inac','mist','miss','blun'].includes(x.k);
+ if(x.san.endsWith('#'))return'Мат! Партію завершено.';
+ if(!bad)return{brill:'Жертва, яка працює. Такі ходи запам\'ятовують.',great:'Єдиний хід, що тримає перевагу або рятує позицію.',best:'Рушій обрав би те саме.',fine:'Майже не поступається найкращому.',good:'Нормальний хід, хоча був трохи точніший.',book:'Відомий дебютний хід.'}[x.k];
+ let t='';
+ if(mateFor&&x.c*up<9000)t=`Був мат за ${10000-Math.abs(x.bc)}.`;
+ else if(mateAg&&x.bc*up>-9000)t=`Дозволяє мат за ${10000-Math.abs(x.c)}.`;
+ else{const g=new Chess(x.fen);g.move(x.v);const g2=new Chess(x.fen);g2.move(x.v);const lost=q=>see(g2,q)-(x.v.captured?V[x.v.captured]:0)>=200;const r=N.l&&N.l[0]&&uci(g,N.l[0].v[0]);
+  const g3=new Chess(x.fen),bv=uci(new Chess(x.fen),x.bu),free=bv&&bv.captured&&see(g3,bv.to)>=200;
+  if(r&&r.captured&&V[r.captured]>=300&&lost(r.to))t=`Суперник може взяти: ${NAME[r.captured]} ${r.to}.`;
+  else if(free)t=`Можна було забрати: ${NAME[bv.captured]} ${bv.to}.`;
+  else t=x.k==='inac'?'Є точніший хід.':x.k==='miss'?'Суперник помилився, але шанс не використано.':'Позиція стала помітно гіршою.'}
+ return t}
+const acc=(R,w)=>{const q=R.filter(x=>x.w===w);return q.length?Math.round(q.reduce((s,x)=>s+Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*x.d)-3.1669)),0)/q.length):0};
+function graph(R,cur){const n=R.length,P=[50,...R.map(x=>WP(x.c))],X=i=>i/n*100;
+ return `<svg class="gr" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Графік переваги, світле за білих"><rect width="100" height="40" fill="#2c150a"/><path d="M0 40${P.map((p,i)=>`L${X(i).toFixed(2)} ${(40-p*.4).toFixed(2)}`).join('')}L100 40z" fill="#f0d9ae"/><path d="M0 20H100" stroke="#b07c4f" stroke-width="1" vector-effect="non-scaling-stroke"/>${cur===undefined?'':`<path d="M${X(cur)} 0V40" stroke="#f0962a" stroke-width="3" vector-effect="non-scaling-stroke"/>`}</svg>`}
+
+const AK=KEY+'an';
+async function review(G){
+ tabs();show(`<div class="top pad stackv" style="flex:1;align-content:center;justify-items:center;text-align:center"><div style="width:120px">${pc('q',true)}</div><h1>Розбираю партію</h1><p id="s" aria-live="polite">Запускаю рушій…</p><div class="track" style="width:100%;flex:none"><b id="p" style="width:0"></b></div><button class="alt" id="x">Скасувати</button></div>`);
+ const my=run;$('#x').onclick=()=>{Eng.stop();play()};
+ let C={};try{C=JSON.parse(localStorage.getItem(AK)||'{}')}catch(e){}
+ const id=hash(G.mv.join(' '));let E=C[id];
+ if(!E){
+  try{await Eng.start()}catch(e){if(my===run){$('#s').textContent='Рушій не запустився. Перевір інтернет, відкрий застосунок ще раз і спробуй знову.';$('#x').textContent='Назад'}return}
+  E=[];const g=new Chess();
+  for(let i=0;i<=G.mv.length;i++){
+   if(my!==run)return;
+   $('#s').textContent=`Хід ${Math.min((i>>1)+1,Math.ceil(G.mv.length/2))} з ${Math.ceil(G.mv.length/2)}`;$('#p').style.width=i/G.mv.length*100+'%';
+   if(g.game_over()&&!g.moves().length)E.push({c:g.in_checkmate()?(g.turn()==='w'?-10000:10000):0,l:[]});
+   else{const l=await Eng.ask(g.fen());if(my!==run)return;if(!l.length){Eng.stop();return play()}E.push({c:i===G.mv.length&&g.in_draw()?0:l[0].c,l})}
+   if(i<G.mv.length)g.move(G.mv[i]);
+  }
+  // підозрілі ходи перераховуємо глибше, щоб не сварити за хороші
+  const sus=G.mv.map((x,i)=>i).filter(i=>{const w=i%2?-1:1;return Math.abs(WP(E[i].c)-WP(E[i+1].c))>=7&&(WP(E[i].c)-WP(E[i+1].c))*w>0}).sort((a,b)=>Math.abs(WP(E[b].c)-WP(E[b+1].c))-Math.abs(WP(E[a].c)-WP(E[a+1].c))).slice(0,8);
+  const seen=new Set(),F=[];g.reset();G.mv.forEach(x=>{F.push(g.fen());g.move(x)});F.push(g.fen());
+  for(const i of sus)for(const j of[i,i+1])if(!seen.has(j)&&E[j].l.length){seen.add(j);$('#s').textContent='Перевіряю ключові моменти глибше…';const l=await Eng.ask(F[j],1);if(my!==run)return;if(l.length)E[j]={c:l[0].c,l}}
+  const keys=Object.keys(C);while(keys.length>7)delete C[keys.shift()];C[id]=E;try{localStorage.setItem(AK,JSON.stringify(C))}catch(e){}
+ }
+ if(my!==run)return;
+ const R=judge(G.mv,E);learnFrom(R,G);summary(G,R);
+}
+// власні помилки стають вправами щоденного тренування
+function learnFrom(R,G){
+ const me=G.side==='w';
+ R.filter(x=>x.w===me&&['mist','miss','blun'].includes(x.k)&&x.b>=15).sort((a,b)=>b.d-a.d).slice(0,5).forEach(x=>{
+  const id=hash(x.fen);if(S.my.some(q=>q.id===id))return;
+  const line=[x.best];if(x.su&&x.sec!==null&&x.b-x.sec<3)line.push(sanOf(x.fen,x.su));
+  S.my.push({id,fen:x.fen,line,side:G.side,pl:x.san});S.rev['G:'+id]={b:0,d:day()}});
+ while(S.my.length>30)delete S.rev['G:'+S.my.shift().id];
+ save();
+}
+function summary(G,R){
+ tabs();const me=G.side==='w',n=(k,w)=>R.filter(x=>x.k===k&&x.w===w).length,mist=R.map((x,i)=>i).filter(i=>R[i].w===me&&['inac','mist','miss','blun'].includes(R[i].k));
+ show(`<div class="top"><div class="bar"><button id="x" aria-label="Закрити">×</button></div><div class="pad" style="padding-top:0"><h1>Розбір партії</h1></div><div class="ac"><div><strong>${acc(R,me)}%</strong>твоя точність</div><div><strong>${acc(R,!me)}%</strong>точність бота</div></div>${graph(R)}</div><div class="pad stackv"><div class="kt"><span></span><b>Ти</b><b>Бот</b>${Object.keys(KIND).filter(k=>n(k,true)+n(k,false)).map(k=>`<span>${badge(k)}${KIND[k][1]}</span><b>${n(k,me)}</b><b>${n(k,!me)}</b>`).join('')}</div><button class="go" id="g">Переглянути ходи</button>${mist.length?`<button class="alt" id="k">Лише мої помилки: ${mist.length}</button>`:''}<p class="soft" style="font-size:14px">Помилки вже додано до щоденного тренування. Точність рахує наша формула, тож на Chess.com число буде іншим.</p></div>`);
+ $('#x').onclick=play;$('#g').onclick=()=>walk(G,R,1);if(mist.length)$('#k').onclick=()=>walk(G,R,mist[0]+1,mist);
+}
+function walk(G,R,k,only){
+ tabs();let trying=false,line=0;
+ show(`<div class="top"><div class="bar" style="padding-bottom:6px"><button id="x" aria-label="До підсумку">×</button><b style="flex:1">${only?'Мої помилки':'Розбір партії'}</b><span id="e"></span></div><button id="gr" aria-label="Графік, торкнись щоб перейти до ходу" style="display:block;width:100%;padding:0"></button></div><div class="board" id="b"></div><div class="mv" id="v"></div><div class="pad stackv" style="padding-top:8px"><div class="say" id="s" aria-live="polite"></div><div class="two"><button id="r">Назад</button><button id="f" style="background:var(--gold);color:#3a2113;font-weight:600">Вперед</button></div><button class="alt" id="y"></button></div>`);
+ const my=run;$('#x').onclick=()=>summary(G,R);
+ $('#v').innerHTML=R.map((x,i)=>`${i%2?'':`<span>${(i>>1)+1}.</span>`}<button data-i="${i+1}">${fig(x.san)}${['good','fine','best','book'].includes(x.k)?'':`<sup style="color:${KIND[x.k][2]}">${KIND[x.k][0]}</sup>`}</button>`).join('');
+ const at=i=>{const g=new Chess();for(let j=0;j<i;j++)g.move(R[j].san);return g};
+ const err=x=>['inac','mist','miss','blun'].includes(x.k);
+ const draw=()=>{const x=R[k-1];trying=false;line++;
+  board($('#b'),at(k),{side:G.side,last:x?[x.v.from,x.v.to]:null,badge:x?[x.v.to,x.k]:null,arrow:x&&err(x)&&!only?x.bu:null});
+  $('#gr').innerHTML=graph(R,k);$('#e').textContent=x?show2(x.c):'0.0';
+  m.querySelectorAll('#v [data-i]').forEach(b=>+b.dataset.i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  const c=$('#v [aria-current]');$('#v').scrollLeft=c?c.offsetLeft-$('#v').offsetLeft-$('#v').clientWidth/2+c.offsetWidth/2:0;
+  $('#s').innerHTML=x?`<b>${(k-1>>1)+1}${x.w?'.':'…'} ${fig(x.san)}: ${KIND[x.k][1].toLowerCase()}</b>${x.why}${x.err&&!only?` Краще було ${fig(x.best)}.`:''}`:'<b>Початкова позиція</b>Тисни «Вперед». Стрілка на дошці показує кращий хід.';
+  const mine=!!only;$('#y').hidden=!x||!err(x);if(x)$('#y').textContent=mine?'Знайти кращий хід самому':'Показати кращий хід';
+ };
+ const go=n=>{k=Math.max(0,Math.min(R.length,n));draw()};
+ const step=d=>{if(!only)return go(k+d);const q=d>0?only.find(i=>i+1>k):[...only].reverse().find(i=>i+1<k);if(q!==undefined)go(q+1);else if(d>0)summary(G,R)};
+ $('#r').onclick=()=>step(-1);$('#f').onclick=()=>{if(!only&&k>=R.length)return summary(G,R);step(1)};
+ $('#v').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
+ $('#gr').onclick=e=>{const q=$('#gr').getBoundingClientRect();if(e.clientX)go(Math.round((e.clientX-q.left)/q.width*R.length))};
+ const reveal=x=>{const g=at(k-1),v=uci(g,x.bu);board($('#b'),g,{side:G.side,last:[v.from,v.to],badge:[v.to,'best']});$('#s').innerHTML=`<b>Найкраще: ${fig(x.best)}</b>Оцінка після цього ходу: ${show2(x.bc).toLowerCase()}.`;$('#y').textContent='Повернутися до партії';trying='done'};
+ $('#y').onclick=()=>{const x=R[k-1];
+  if(trying==='done')return draw();
+  if(trying||!only)return reveal(x);
+  trying=true;$('#y').textContent='Показати відповідь';$('#s').innerHTML='<b>Твій хід</b>Позиція перед помилкою. Що краще?';
+  const ask=()=>{const g=at(k-1);board($('#b'),g,{side:G.side,move:v=>{const u=v.from+v.to+(v.flags.includes('p')?v.promotion:''),ok=u===x.bu||u===x.su&&x.b-x.sec<3;
+   g.move(v);board($('#b'),g,{side:G.side,last:[v.from,v.to],badge:ok?[v.to,'best']:null});
+   if(ok){trying='done';$('#s').innerHTML=`<b class="good">Знайшов! ${fig(v.san)}</b>Саме цього не вистачило в партії.`;$('#y').textContent='Повернутися до партії'}
+   else{$('#s').innerHTML=`<b class="no">${fig(v.san)}: є сильніше</b>Спробуй ще.`;const t=line;setTimeout(()=>{if(my===run&&t===line&&trying===true)ask()},900)}}})};
+  ask()};
+ draw();
+}
+
 function stats(){
  tabs('stats');const L=LEVELS[S.lvl],all=Object.keys(LESSONS).length;
- show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div></div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. ChessSchool не пов'язаний із Chess.com.</p></div>`);
+ show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div></div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>.</p></div>`);
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.v;save();stats()});
  $('#t').onclick=()=>steps(TEST,'test');
  $('#cp').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);$('#cm').textContent='Скопійовано. Встав код у Нотатки.'}catch(e){$('#code').value=c;$('#code').select();$('#cm').textContent='Код у полі: виділи та скопіюй його.'}};
