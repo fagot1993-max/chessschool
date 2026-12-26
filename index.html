@@ -67,6 +67,7 @@ nav svg{width:26px;height:26px}nav [aria-current]{color:var(--ink);font-weight:6
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:44px;border-radius:10px;background:var(--card)}
 .seg [aria-pressed=true]{background:var(--plum);color:#fff;font-weight:600}
 .hs{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;text-align:center;padding:6px 16px 0;font-size:15px}.hs button{min-height:44px;border-radius:10px;background:var(--card);font-weight:500}.hs button:disabled{opacity:.4}
+.vr{padding-top:4px}.vr button{background:var(--card);font-weight:500;font-size:15px;padding:0 13px!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:48px;border-radius:12px;background:var(--card);font-weight:500}
 .num{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid light-dark(#e6d3b3,#4d3221)}.num strong{font:700 32px/1 "Fira Sans Condensed",sans-serif}
 .op{display:grid;width:100%;grid-template-columns:1fr auto;gap:2px 12px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);text-align:left;align-items:baseline}
@@ -1962,7 +1963,7 @@ etude:{n:'Етюди, що змінили шахи',s:[
  {fen:'8/8/1KP5/3r4/8/8/8/k7 w - - 0 1',line:['c7','Rd6+','Kb5','Rd5+','Kb4','Rd4+','Kb3','Rd3+','Kc2','Rd4','c8=R','Ra4','Kb3'],t:'Етюд Сааведри. Білі виграють',next:'Далі. Уважно з кожним полем',no:'Не той шлях. Пильнуй зв\'язку по лінії c і пат наприкінці.',h:'Король спускається до c2, уникаючи лінії c. А перетворення тут незвичайне: що буде на c4 після ферзя?',x:'c8=Q Rc4+! Qxc4 був би пат. Тому тура! Тепер загрожує і мат на a1, і взяття на a4. Один із найвідоміших етюдів, 1895 рік.'}]},
 kings:{n:'Полювання на короля',s:[
  {fen:'1r2k1r1/pbppnp1p/1b3P2/8/Q7/B1PB1q2/P4PPP/3R2K1 w - - 0 1',line:['Qxd7+','Kxd7','Bf5+','Ke8','Bd7+','Kf8','Bxe7#'],t:'Вічнозелена партія. Мат у 4 ходи',next:'Продовжуй: кожен хід із шахом',h:'Почни з жертви ферзя на d7, далі працюють обидва слони й тура.',x:'Адольф Андерсен проти Жана Дюфрена, Берлін, 1852 рік.'},
- {fen:'5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 0 1',side:'b',line:['Qg3'],t:'Хід чорних. Знайди удар Маршалла',no:'Чорні й так виграють, але тут є хід, після якого суперник одразу здався.',h:'Постав ферзя туди, де його можна взяти трьома способами.',x:'Хоч чим би білі взяли ферзя, вони або отримають мат, або залишаться без фігури. Левицький проти Маршалла, Бреслау, 1912 рік.'},
+ {fen:'5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 0 1',side:'b',line:['Qg3'],t:'Хід чорних. Знайди удар Маршалла',no:'Чорні й так виграють, але тут є хід, після якого суперник одразу здався.',h:'Постав ферзя туди, де його можна взяти трьома способами.',x:'Хоч чим би білі взяли ферзя, вони програють. Торкнись варіантів і подивись чому. Левицький проти Маршалла, Бреслау, 1912 рік.'},
  {fen:'rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 0 1',line:['Qxh7+','Kxh7','Nxf6+','Kh6','Neg4+','Kg5','h4+','Kf4','g3+','Kf3','Be2+','Kg2','Rh2+','Kg1',['Kd2#','O-O-O#']],t:'Виведи короля через усю дошку',next:'Є! Жени далі',no:'Можливо, теж непогано, але знайди шлях Ласкера.',h:'Спершу ферзь жертвує собою на h7, потім подвійний шах конем. Далі лише шахи.',x:'Король дійшов з g8 до g1 і отримав мат. Едуард Ласкер проти Джорджа Томаса, Лондон, 1912 рік.'}]},
 fine:{n:'Тонкі закінчення',s:[
  {fen:'2k5/8/p1P5/P2K4/8/8/8/8 w - - 0 1',line:[['Kc4','Kd4'],'Kd8',['Kd4','Kc4'],'Kc8','Kd5'],t:'Передай хід супернику',next:'Продовжуй трикутник',no:'Нічого не псує, але виграш дає саме трикутник: c4, d4 і назад на d5.',h:'Пройди трикутник: Kc4, Kd4, Kd5. Король чорних так не вміє.',x:'Та сама позиція, але тепер хід чорних, і вони мусять поступитися. Це трикутник, або втрата темпу.'},
@@ -2027,6 +2028,67 @@ legal:[{n:'Чорні не беруть ферзя',at:11,m:[['Nxe5','Прави
 noah:[{n:'Білі не попалися',at:14,m:[['Bd5','Правильно: спершу напад на туру.'],['Rb8','Відводимо її.'],['Bc6+',''],['Bd7',''],['Bxd7+',''],['Qxd7',''],['Qxd4','Тепер пастки немає, пішака відіграно.'],['Nf6','Гра приблизно рівна.']]}],
 eleph:[{n:'Білі грають обережно',at:8,m:[['e3','Білі не йдуть на d5.'],['Be7','Знімаємо зв\'язку вже по-справжньому.'],['Nf3',''],['O-O','Звичайний відмовлений ферзевий гамбіт. Пастка нічого нам не коштувала.']]}]};
 for(const o of THEORY)o.v=[{n:'Головна лінія',at:0,m:o.m},...(BR[o.id]||[]).map(v=>({...v,m:[...o.m.slice(0,v.at),...v.m]}))];
+// Пояснення до ходів розв'язку: урок:номер вправи
+const NOTE={
+'guard:4':['Перша тура бере коня.','Чорні відбирають турою.','Друга тура ставить крапку: захисників більше немає.'],
+'ladder:1':['Шах, і п\'ятий ряд теж перекрито.','Король відходить угору.','Шах другою турою. Перша тримає п\'ятий ряд.','Знову лише вгору.','Тури міняються ролями.','Останній ряд. Далі тікати нікуди.','Мат: сьомий ряд тримає одна тура, восьмий б\'є друга.'],
+'fork:1':['Вилка: шах королю й напад на ферзя.','Від шаху коня не закритися, король мусить іти.','Ферзь твій.'],
+'fork:2':['Пішак нападає на коня і слона.','Чорні рятують слона й захищають коня.','Кінь за пішака.'],
+'fork:3':['Шах по діагоналі й напад на туру b7.','Закриваються від шаху.','Тура стояла без захисту.'],
+'fork:4':['Шах королю і напад на туру a8.','Король нападає на коня, але запізно.','Тура твоя.'],
+'pin:2':['Кінь зв\'язаний і піти не може.','Чорні проганяють слона.','Кінь забраний, а пішак ще й загрожує b7.'],
+'pin:4':['Король і ферзь на одній вертикалі.','Король мусить відійти.','Ферзь відкрився і зник.'],
+'disc:1':['Кінь відійшов, тура дала шах, а кінь напав на ферзя.','Рятують короля.','Ферзь забраний.'],
+'disc:2':['Слон із шахом відкриває лінію d.','Слона можна взяти, але це не головне.','Ось головне: ферзь d4 лишився без захисту.'],
+'disc:3':['Подвійний шах: б\'ють і тура, і слон. Закритися від обох неможливо.','Король біжить на c7.','Мат. Слона захищає тура, а поля навколо зайняті своїми ж фігурами.'],
+'mate2:0':['Жертва: ферзь знімає першого захисника.','Єдиний хід.','Другий захисник зник, восьмий ряд відкритий.'],
+'mate2:1':['Ферзь відволікає коня d7.','Єдиний хід: король заблокований.','Лінія d вільна. Слон g5 забирає e7 і d8.'],
+'mate2:2':['Ферзь розкриває короля.','Єдина відповідь.','Слон d3 б\'є з a6, слон f4 тримає b8 і c7.'],
+'pawns:1':['Уперед без зупинки.','Король женеться за пішаком.','Іще крок.','Він уже поруч…','…але на крок позаду.','Запізно.','Ферзь.'],
+'pawns:3':['Жертва середнього пішака.','Лінія a для чорних закрита їхнім же пішаком.','Друга жертва.','Поле b7 звільнилося.','До ферзя два кроки, і ніхто не встигає.'],
+'rook:1':['Шах відганяє короля з лінії d.','Єдине розумне поле, щоб лишатися поруч.','Міст: тура чекає на четвертому ряду.','Чорні готують бічні шахи.','Король виходить.','Перший шах.','Іде вниз, але не відходить від пішака.','Другий шах.','Ще нижче.','Третій шах.','Майже прийшли.','Четвертий шах, і останній.','Тура закриває короля. Пішака вже не зупинити.'],
+'calc:0':['Кінь дає шах. Брати його нічим.','Єдиний хід.','Подвійний шах конем і ферзем.','У кут.','Жертва ферзя! Королю брати не можна, бо поле тримає кінь.','Туру змушено стати поруч із королем.','Задушений мат.'],
+'calc:1':['Тура виманює короля на лінію h.','Єдиний хід.','Ферзь приходить із шахом.','Єдине поле.','Мат: f7 і h7 тримає пішак g6.'],
+'calc:2':['Слон розбиває прикриття короля.','Чорні беруть.','Кінь вступає з шахом.','Король відходить.','Ферзь на h5, загроза Qh7.'],
+'save:0':['Шах: королю ніде сховатися.','Єдиний хід.','Ще шах.','Назад.','Позиція повторюється. Нічия.'],
+'save:1':['Шах, від якого доводиться тікати.','Король відходить.','Тура сама лізе під удар. Навіщо? Дивись варіанти.'],
+'save:2':['Чекаємо на третьому ряду. Король чорних туди не зайде.','Пішак пішов уперед і забрав у свого короля схованку.','Тепер тура здалеку дає шахи ззаду.'],
+'etude:0':['Король іде за обома цілями одразу.','Пішак біжить.','Ближче і до f4, і до d6.','Чорні мусять відволіктися на c6.','Дві загрози: зайти в квадрат пішака або провести свого.'],
+'etude:1':['Пішак за крок від перетворення.','Шах, інакше буде ферзь.','Лише сюди: на лінію c не можна, а b7 дає Rd7.','Знову шах.','Крок униз.','Ще шах.','Ще крок.','Останній шах.','Тепер шахів більше немає.','Геніальна пастка: чорні чекають на c8=Q.','Перетворення на туру! Загроза: Ra8 мат по лінії a.','Єдиний захист від мату.','Напад на туру і водночас загроза Rc1 мат. Обидві не відбити.'],
+'kings:0':['Жертва ферзя виманює короля.','Єдиний хід, що не програє одразу.','Подвійний шах: тура і слон.','Король повертається.','Слон переслідує.','На d8 було б те саме.','Мат. Пішак f6 підтримує слона на e7.'],
+'kings:2':['Ферзь за пішака, щоб витягти короля.','Єдиний хід.','Подвійний шах конем і слоном.','Уперед, бо на h8 буде мат.','Другий кінь із шахом.','Далі від дому.','Пішак теж жене короля.','Іще далі.','І цей пішак із шахом.','Король уже на третьому ряду.','Слон відрізає дорогу назад.','На g2, серед білих фігур.','Тура дає шах.','Останній крок.','Мат відходом короля: тура a1 відкрилася.'],
+'fine:0':['Перша вершина трикутника.','Чорні не мають такого ж маневру.','Друга вершина.','Повертається.','Те саме місце, але хід чорних.'],
+'fine:1':['Король зрізає кут.','Чорні ведуть свого короля.','До поля g1.','Пішак іде.','Кут зайнято. Звідси тебе не вигнати.']};
+// Продовження: at — скільки ходів розв'язку лишити перед варіантом
+const VAR={
+'free:1':[{n:'Чому не Qxd5?',at:0,m:[['Qxd5','Кінь виглядає так само доступним…'],['exd5','…але його захищав пішак. Ферзь за коня: 9 за 3.']]}],
+'free:3':[{n:'Чому не Qxd5?',at:0,m:[['Qxd5','Б\'ємо найдорожчою фігурою.'],['exd5','Пішак забирає ферзя.']]},{n:'Якщо exd5',m:[['exd5','Чорні відбирають пішака.'],['Qxd5','І ти забираєш ще одного. Разом: кінь і пішак за пішака.']]}],
+'value:2':[{n:'Якщо gxf6',m:[['gxf6','Обмін завершено: слон коштував 3, тура 5. Ти у плюсі, а в чорного короля ще й розбите прикриття.']]}],
+'guard:1':[{n:'Якщо Rxe5',m:[['Rxe5','Чорні все одно беруть коня.'],['dxe5','Пішак відбирає туру: 5 за 3 на твою користь.']]}],
+'guard:3':[{n:'Якщо тура тікає',m:[['Rc7','Тура нападає на коня.'],['Nd3','Кінь спокійно йде. Пішак d5 так нічого й не виграв.']]},{n:'Якби не відійшов',at:0,m:[['Kf2','Припустімо, ти понадіявся на захист і походив деінде.'],['dxe4','Пішак бере коня.'],['fxe4','Ти відбираєш лише пішака: 1 за 3.']]}],
+'fork:2':[{n:'Якщо Bxd5',at:1,m:[['Bxd5','Чорні віддають слона за пішака.'],['cxd5','Беремо.'],['Ne5','Кінь утік, але фігури все одно немає.']]},{n:'Якщо Bxc6',m:[['Bxc6','Чорні відіграли пішака, але віддали за нього коня.']]}],
+'fork:3':[{n:'Якщо f5',at:1,m:[['f5','Закриваються з нападом на ферзя.'],['Qxb7','Не біда: ферзь іде саме туди, куди й хотів.']]}],
+'fork:4':[{n:'Чому не Nf6+?',at:0,m:[['Nf6+','Теж шах, але лише одна ціль.'],['Nxf6','І коня просто забирають.']]}],
+'pin:1':[{n:'Якщо Qxb5',m:[['Qxb5','Ферзь хоч щось бере.'],['axb5','Дев\'ять за три.']]},{n:'Якщо король відходить',m:[['Ke7','Зв\'язки більше немає, але хід уже твій.'],['Bxc6','Ферзя забрано.'],['bxc6','Відіграли тільки слона.']]}],
+'pin:2':[{n:'Якщо axb5',m:[['axb5','Чорні беруть слона.'],['cxb7','А пішак іде в ферзі!'],['Kd7','Король не встигає.'],['b8=Q','Ферзь за слона.']]}],
+'pin:3':[{n:'Якщо Rd1+',m:[['Rd1+','Єдиний шах чорних.'],['Kh2','Король відходить. Коня виграно, а пішак f7 так і не може взяти ферзя.']]}],
+'disc:1':[{n:'Якщо Qe5',at:1,m:[['Qe5','Ферзь закриває короля собою.'],['Nxe5','І гине. Ферзя виграно в будь-якому разі.']]}],
+'disc:2':[{n:'Якщо Kh8',at:1,m:[['Kh8','Король не бере слона.'],['Qxd4','Ферзь однаково падає.']]}],
+'disc:3':[{n:'Якщо Ke8',at:1,m:[['Ke8','Король іде в інший бік.'],['Rd8#','Тут мат ставить тура: слон g5 її захищає.']]}],
+'open:3':[{n:'Якщо Qe5+',m:[['Qe5+','Чорні дають шах.'],['Be2','Закриваємося з розвитком. Далі Nf3 знову жене ферзя.']]}],
+'pawns:2':[{n:'Як виграти далі',m:[['Kd7','Чорні мусять поступитися.'],['Kf6','Обходимо збоку.'],['Ke8',''],['Ke6','Знову опозиція.'],['Kd8',''],['Kf7','Король тримає e6, e7 і e8.'],['Kd7',''],['e5','Лише тепер іде пішак.'],['Kd8',''],['e6',''],['Kc7',''],['e7','Наступним ходом буде ферзь.']]},{n:'Чому не Kd5?',at:0,m:[['Kd5','Природно, але неточно.'],['Kd7','Тепер опозиція в чорних, і це нічия.']]}],
+'pawns:3':[{n:'Якщо cxb6',at:1,m:[['cxb6','Беруть іншим пішаком.'],['a6','Дзеркальна ідея.'],['bxa6',''],['c6','Тепер проходить пішак c.'],['Kf6',''],['c7','Король не встигає.']]}],
+'calc:0':[{n:'Якщо Kf8',at:3,m:[['Kf8','Король іде не в кут.'],['Qf7#','Мат одразу: ферзя захищає кінь h6.']]}],
+'calc:2':[{n:'Якщо Re8',m:[['Re8','Звільняють королю поле f8.'],['Qh7+','Женемо його.'],['Kf8',''],['Qh8+',''],['Ng8','Закриваються.'],['Nh7+','Кінь повертається до атаки.'],['Ke7',''],['Bg5+','Усі фігури в грі. Чорні втрачають ферзя або отримують мат.']]},{n:'Якщо Kg6',at:3,m:[['Kg6','Найстійкіше: король виходить уперед.'],['h4','Загроза h5 із шахом. Атака вирішальна.']]}],
+'save:1':[{n:'Якщо Kxh8',m:[['Kxh8','Пат! Король h1 не має ходів, пішак h2 заблокований. Нічия.']]},{n:'Якщо Kg6',m:[['Kg6','Чорні не беруть.'],['Rh6+','Тура лізе знову.'],['Kxh6','І знову пат. Брати не можна, а втекти від неї важко.']]}],
+'save:2':[{n:'Як тримати нічию',m:[['Kd3','Чорні загрожують матом.'],['Rd8+','Шах ззаду.'],['Ke4',''],['Re8+','Ще шах.'],['Kf3',''],['Rf8+','Сховатися королю ніде: пішак e3 його вже не прикриває.']]}],
+'etude:0':[{n:'Якщо Kxc6',m:[['Kxc6','Чорні знімають пішака.'],['Kf4','Король у квадраті.'],['h3',''],['Kg3',''],['h2',''],['Kxh2','Встиг! Нічия.']]},{n:'Якщо h3',m:[['h3','Чорні біжать далі.'],['Kd6','Тепер підтримуємо свого.'],['h2',''],['c7',''],['h1=Q',''],['c8=Q','Обидва мають ферзя. Нічия.']]}],
+'etude:1':[{n:'Чому не c8=Q?',at:10,m:[['c8=Q','Природний хід…'],['Rc4+','…і геніальна відповідь.'],['Qxc4','Пат! Королю a1 нікуди ходити.']]},{n:'Чому не Kc5?',at:2,m:[['Kc5','Король стає на лінію свого пішака.'],['Rd1','Тура йде назад.'],['c8=Q',''],['Rc1+','Лінійний удар: ферзя забрано, нічия.']]},{n:'Якщо тура тікає',m:[['Ra5','Чорні рятують туру.'],['Rc1#','І отримують мат.']]},{n:'Якщо король тікає',m:[['Kb1','Чорні рятують короля.'],['Kxa4','І втрачають туру. Далі простий виграш.']]}],
+'kings:0':[{n:'Якщо Kf8',at:1,m:[['Kf8','Король не бере ферзя.'],['Qxe7#','Мат одразу.']]},{n:'Якщо Kc6',at:3,m:[['Kc6','Король іде вперед.'],['Bd7#','Теж мат.']]}],
+'kings:1':[{n:'Якщо hxg3',m:[['hxg3','Пішак h бере і відкриває лінію h для тури.'],['Ne2#','Мат: тура h3 тримає h1 і h2, кінь дає шах.']]},{n:'Якщо fxg3',m:[['fxg3','Пішак f бере і відкриває лінію f.'],['Ne2+','Шах.'],['Kh1','Єдиний хід.'],['Rxf1#','Мат на першому ряду.']]},{n:'Якщо Qxg3',m:[['Qxg3','Найстійкіше: беруть ферзем.'],['Ne2+','Вилка: король і ферзь.'],['Kh1',''],['Nxg3+','Забираємо ферзя з шахом. Пішак h2 зв\'язаний, а на fxg3 буде Rxf1 мат.'],['Kg1',''],['Nxf1','Забираємо ще й туру.'],['gxh3','Білі беруть туру h3.'],['Nd2','Підсумок: у чорних зайва фігура, і партію виграно.']]},{n:'Якщо не брати',m:[['Rc7','Білі ходять деінде.'],['Qxh2#','Мат: ферзя захищає тура h3.']]}],
+'kings:2':[{n:'Якщо Kh8',at:3,m:[['Kh8','Король ховається в кут.'],['Ng6#','Мат: лінію h і поля поруч перекрито.']]}],
+'fine:0':[{n:'Якщо Kc7',m:[['Kc7','Чорні тримають c6.'],['Kc5','Знову опозиція, і хід знову чорних.'],['Kc8',''],['Kb6','Проходимо до пішака a6.'],['Kb8',''],['Kxa6','Пішак забраний, перемога.']]},{n:'Якщо Kd8',m:[['Kd8',''],['Kd6','Король веде пішака.'],['Kc8',''],['c7','Чорні в цугцвангу.'],['Kb7',''],['Kd7','Ферзя не зупинити.']]}],
+'fine:1':[{n:'Чому це нічия',m:[['Kg3','Чорні підходять.'],['Kh1','Просто ходимо в куті.'],['h3',''],['Kg1',''],['h2+','Шах.'],['Kh1',''],['Kh3','Пат. Темнопольний слон не може забрати в короля світле поле h1.']]}]};
 // Утеча чорного короля у вправах «постав мат»
 const flee=g=>{const M=g.moves({verbose:true}),c=q=>{const x='abcdefgh'.indexOf(q[0]),y=q[1]-1;return Math.max(Math.abs(x-3.5),Math.abs(y-3.5))+Math.min(Math.abs(x-3.5),Math.abs(y-3.5))/10};
  return M.find(v=>v.captured)||M.sort((a,b)=>c(a.to)-c(b.to)||(a.san<b.san?-1:1))[0]};
@@ -2122,21 +2184,38 @@ function steps(list,id,from=0){
  function step(again){
   const s=list[i];if(!s)return end();const old=again===true?null:Z[i];
   if(s.o)return opening(s.o,1,s.li,0,{t:`Тренування, ${i+1} з ${list.length}`,done:ok=>{if(ok)S.day.ok++;next()}});
-  const g=new Chess(s.fen);let at=0,miss=false,last=null,lock=false,stars=s.stars,hm=null,hn=0,H=[],vi=0;
-  show(`<div class="top"><div class="bar"><button id="x" aria-label="Закрити">×</button><div class="track"><b style="width:${i/list.length*100}%"></b></div><span>${i+1} з ${list.length}</span></div><div class="pad" style="padding-top:8px"><h2>${s.t}</h2></div></div><div class="board" id="b"></div>${!test&&(s.line||s.stars||s.duel)?'<div class="hs"><button id="hb" aria-label="Попередній хід">‹ Назад</button><span id="hl"></span><button id="hf" aria-label="Наступний хід">Вперед ›</button></div>':''}<div class="pad stackv" style="padding-top:12px"><div class="say" id="s" aria-live="polite"></div><div id="a"></div>${!test&&!dl&&i?'<button class="alt" id="pv">Попередня вправа</button>':''}</div>`);
+  const g=new Chess(s.fen);let at=0,miss=false,last=null,lock=false,stars=s.stars,hm=null,hn=0,H=[],vi=0,rp=null;const vk=s.id||id+':'+i;
+  show(`<div class="top"><div class="bar"><button id="x" aria-label="Закрити">×</button><div class="track"><b style="width:${i/list.length*100}%"></b></div><span>${i+1} з ${list.length}</span></div><div class="pad" style="padding-top:8px"><h2>${s.t}</h2></div></div><div class="board" id="b"></div>${!test&&(s.line||s.stars||s.duel)?'<div class="hs"><button id="hb" aria-label="Попередній хід">‹ Назад</button><span id="hl"></span><button id="hf" aria-label="Наступний хід">Вперед ›</button></div><div class="mv vr" id="vr" hidden></div>':''}<div class="pad stackv" style="padding-top:12px"><div class="say" id="s" aria-live="polite"></div><div id="a"></div>${!test&&!dl&&i?'<button class="alt" id="pv">Попередня вправа</button>':''}</div>`);
   if($('#pv'))$('#pv').onclick=()=>{i--;step()};
   const my=run,say=(c,t,x)=>$('#s').innerHTML=`<b class="${c}">${t}</b>${x||''}`;
   const btn=(t,f,c='go')=>{$('#a').innerHTML=`<button class="${c}" id="g">${t}</button>`;$('#g').onclick=f};
   $('#x').onclick=exit;
   // перегляд попередніх ходів: H зберігає кожну позицію вправи
   const nav=()=>{if(!$('#hb'))return;$('#hb').disabled=!vi;$('#hf').disabled=vi>=H.length-1;$('#hl').textContent=H.length<2?'':vi?`${fig(H[vi].san)}, ${vi} з ${H.length-1}`:'Початок вправи'};
-  const view=n=>{if(n<0||n>=H.length)return;vi=n;if(n===H.length-1)return draw();board($('#b'),new Chess(H[n].fen),{last:H[n].last,stars:H[n].stars,side:s.side});nav()};
+  // після розв'язку: rp зберігає пояснення до ходів і вибраний варіант
+  const view=n=>{if(n<0||n>=H.length)return;vi=n;
+   if(rp){const h=H[n];board($('#b'),new Chess(h.fen),{last:h.last,stars:h.stars,side:s.side});nav();
+    const c=rp.c&&rp.c[n-1];$('#s').innerHTML=n===H.length-1&&!rp.v?rp.html:n?`<b>${fig(h.san)}</b>${figs(c||'')}`:'<b>Початкова позиція</b>Тисни «Вперед» і дивись хід за ходом.';return}
+   if(n===H.length-1)return draw();board($('#b'),new Chess(H[n].fen),{last:H[n].last,stars:H[n].stars,side:s.side});nav()};
   const draw=()=>{const f=g.fen(),k=H.findIndex(q=>q.fen===f);
    if(k>=0)H.length=k+1;else{let san='';if(last&&H.length){const c=new Chess(H[H.length-1].fen),t=g.get(last[1]);san=(c.moves({verbose:true}).find(x=>x.from===last[0]&&x.to===last[1]&&(!x.promotion||x.promotion===t.type))||{san:''}).san}H.push({fen:f,last,stars,san})}
    vi=H.length-1;nav();
    board($('#b'),g,{last,mark:hm||s.mark,side:s.side,who:s.who,stars,move:lock?null:s.stars?take:s.duel?duel:s.line?mv:null})};
   if($('#hb')){$('#hb').onclick=()=>view(vi-1);$('#hf').onclick=()=>view(vi+1)}
-  const ready=()=>{Z[i]={H,html:$('#s').innerHTML};btn('Далі',next)};
+  const ready=()=>{Z[i]={H,html:$('#s').innerHTML};btn('Далі',next);replay(Z[i])};
+  const replay=z=>{
+   const V=VAR[vk]||[],same=(z.H.length-1===(s.line||[]).length)&&z.H.slice(1).every((h,j)=>h.san===[].concat(s.line[j])[0]);
+   rp={html:z.html,c:same?NOTE[vk]:null,v:0};if(!V.length&&!rp.c||!$('#vr'))return;
+   if(!V.length)return;
+   const line=x=>{const c=new Chess(s.fen),b=(s.line||[]).slice(0,x.at??s.line.length).map(y=>[].concat(y)[0]),A=[{fen:c.fen(),last:null,san:''}];
+    [...b,...x.m.map(y=>y[0])].forEach(y=>{const w=c.move(y);A.push({fen:c.fen(),last:[w.from,w.to],san:w.san})});
+    return{A,c:[...b.map((_,j)=>(NOTE[vk]||[])[j]||''),...x.m.map(y=>y[1])],k:b.length}};
+   const chips=n=>{$('#vr').innerHTML=['Розв\'язок',...V.map(x=>x.n)].map((t,j)=>`<button data-j="${j}" ${j===n?'aria-current="true"':''}>${figs(t)}</button>`).join('')};
+   $('#vr').hidden=false;chips(0);
+   $('#vr').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const n=+b.dataset.j,x=$('#vr').scrollLeft;chips(n);$('#vr').scrollLeft=x;
+    if(!n){H=z.H;rp={html:z.html,c:same?NOTE[vk]:null,v:0};return view(H.length-1)}
+    const l=line(V[n-1]);H=l.A;rp={c:l.c,v:n};view(l.k+1)};
+  };
   const fin=ok=>{lock=true;draw();
    if(test){if(ok)score++;say(ok?'good':'no',ok?'Правильно':'Не цього разу',ok?'':'Йдемо далі, це лише тест.')}
    else{if(!cnt.has(i)){cnt.add(i);S.tries++;if(!miss){S.first++;clean++;if(dl)S.day.ok++}rate(s.id||id+':'+i,!miss);save()}say('good','Чудово!',s.x)}
@@ -2170,7 +2249,7 @@ function steps(list,id,from=0){
    lock=true;draw();say('good','Так!',s.side==='b'?'Білі відповідають…':'Чорні відповідають…');
    setTimeout(()=>{if(my!==run)return;const r=g.move(s.line[at++]);last=[r.from,r.to];lock=false;draw();say('good',s.next||'Тепер забирай здобич')},800);
   }
-  if(old){H=old.H;const z=H[H.length-1];g.load(z.fen);last=z.last;stars=z.stars;lock=true;draw();$('#s').innerHTML=old.html;btn('Далі',next);$('#a').insertAdjacentHTML('beforeend','<button class="alt" id="ag">Розв\'язати ще раз</button>');$('#ag').onclick=()=>step(true);return}
+  if(old){H=old.H;const z=H[H.length-1];g.load(z.fen);last=z.last;stars=z.stars;lock=true;draw();$('#s').innerHTML=old.html;btn('Далі',next);replay(old);$('#a').insertAdjacentHTML('beforeend','<button class="alt" id="ag">Розв\'язати ще раз</button>');$('#ag').onclick=()=>step(true);return}
   draw();
   if(s.stars||s.duel){$('#s').textContent=s.i;btn('Підказка',()=>say('','Підказка',s.h),'alt')}
   else if(!s.line){$('#s').textContent=s.x;btn('Зрозуміло',next)}
@@ -2498,7 +2577,7 @@ function walk(G,R,k,only){
 
 function stats(){
  tabs('stats');const L=LEVELS[S.lvl],all=Object.keys(LESSONS).length;
- show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div></div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.6.</p></div>`);
+ show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div></div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.7.</p></div>`);
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.v;save();stats()});
  $('#t').onclick=()=>steps(TEST,'test');
  $('#cp').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);$('#cm').textContent='Скопійовано. Встав код у Нотатки.'}catch(e){$('#code').value=c;$('#code').select();$('#cm').textContent='Код у полі: виділи та скопіюй його.'}};
