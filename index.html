@@ -2216,7 +2216,7 @@ const flee=g=>{const M=g.moves({verbose:true}),c=q=>{const x='abcdefgh'.indexOf(
 const pc=(t,w)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${w?'w':'b'}${t}"/></svg>`;
 const $=s=>document.querySelector(s),m=$('#m'),n=$('#n');
 const KEY='chessschool1';
-let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w',my:[],hist:[]};
+let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w',my:[],hist:[],opp:null,beat:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Інтервальне повторення: b — сходинка, d — коли повернути
@@ -2437,40 +2437,46 @@ function loose(g){
   if(!back||V[v.captured]>V[v.piece]+100&&v.piece!=='k')if(!out.some(o=>o.to===v.to))out.push(v)}
  return out.sort((a,b)=>V[b.captured]-V[a.captured])[0]}
 
+// Суперники: n — ім'я, e — приблизна сила, s — похибка оцінки, go — глибина. Сила виміряна матчами проти Stockfish з відомим рейтингом
+const OPP=[{n:'Новачок',e:'500',s:450,go:1},{n:'Учень',e:'800',s:290,go:2},{n:'Аматор',e:'1000',s:165,go:3},{n:'Клубний гравець',e:'1300',s:66,go:4},{n:'Розрядник',e:'1600',s:50,go:5},{n:'Кандидат',e:'1900',s:24,go:7},{n:'Майстер',e:'2200',s:13,go:8},{n:'Рушій',e:'максимум',s:0,go:16}];
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
 function play(){
+ if(!OPP[S.opp]){S.opp=S.games?[0,2,3][S.bot]??2:[0,1,2,3,5,6][S.lvl]??1;save()}
  tabs('play');const g=new Chess();
  for(const x of S.mv)if(!g.move(x))break;
- show(`<div class="top pad"><h2>Партія з ботом</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><button class="go" id="rv" hidden>Розібрати партію</button><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div class="seg" role="group" aria-label="Сила бота">${['Легкий','Середній','Сильний'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div>${S.hist.length?`<div><h3>Останні партії</h3>${S.hist.map((h,i)=>`<button class="op" data-h="${i}"><b>${['Поразка','Нічия','Перемога'][h.r]}</b><span>${h.d.slice(8)}.${h.d.slice(5,7)}</span><small>${h.side==='w'?'Білими':'Чорними'}, ходів: ${Math.ceil(h.mv.length/2)}. Розібрати</small></button>`).join('')}</div>`:''}</div>`);
+ show(`<div class="top pad"><h2>Партія</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><button class="go" id="rv" hidden>Розібрати партію</button><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div><b>Суперник</b><div class="mv vr" id="op" style="margin:6px -16px 0" role="group" aria-label="Суперник">${OPP.map((o,i)=>`<button data-k="${i}">${o.n}, ${o.e}${S.beat[i]?' ✓':''}</button>`).join('')}</div></div>${S.hist.length?`<div><h3>Останні партії</h3>${S.hist.map((h,i)=>`<button class="op" data-h="${i}"><b>${['Поразка','Нічия','Перемога'][h.r]}</b><span>${h.d.slice(8)}.${h.d.slice(5,7)}</span><small>${OPP[h.o]?OPP[h.o].n+'. ':''}${h.side==='w'?'Білими':'Чорними'}, ходів: ${Math.ceil(h.mv.length/2)}. Розібрати</small></button>`).join('')}</div>`:''}</div>`);
  $('#rv').onclick=()=>review({mv:g.history(),side:S.side});
  m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>review(S.hist[b.dataset.h]));
- const my=run;let last=null,busy=false,timer;
+ const my=run;let last=null,busy=false,timer,tk=0;Eng.start().catch(()=>{});
  const say=(c,t,x='')=>$('#s').innerHTML=`<b class="${c}">${t}</b>${x}`;
- const seg=()=>m.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.bot));
+ const seg=()=>m.querySelectorAll('[data-k]').forEach(b=>{const on=+b.dataset.k===S.opp;if(on){b.setAttribute('aria-current','true');$('#op').scrollLeft=b.offsetLeft-$('#op').offsetLeft-$('#op').clientWidth/2+b.offsetWidth/2}else b.removeAttribute('aria-current')});
  const store=()=>{S.mv=g.history();save();$('#rv').hidden=S.mv.length<6||!g.game_over()&&S.mv.length<16};
  const mine=()=>g.turn()===S.side,ask=on=>{$('#col').hidden=!on};
- const draw=()=>{const h=g.history({verbose:true}),l=h[h.length-1];last=l?[l.from,l.to]:null;$('#who').textContent=S.side==='w'?'Ти граєш білими':'Ти граєш чорними';m.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.side));board($('#b'),g,{last,side:S.side,move:busy||g.game_over()?null:mv})};
+ const draw=()=>{const h=g.history({verbose:true}),l=h[h.length-1];last=l?[l.from,l.to]:null;$('#who').textContent=`${OPP[S.opp].n}, ${OPP[S.opp].e==='максимум'?'повна сила':'близько '+OPP[S.opp].e}. ${S.side==='w'?'Ти граєш білими':'Ти граєш чорними'}`;m.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.side));board($('#b'),g,{last,side:S.side,move:busy||g.game_over()?null:mv})};
  const over=()=>{if(!g.game_over())return false;
   const win=g.in_checkmate()&&!mine();
-  say(win?'good':'',g.in_checkmate()?(win?'Мат! Перемога твоя':'Мат. Цього разу сильніший бот'):'Нічия',win?'Спробуй сильнішого суперника.':'Поверни хід і пошукай, де можна було інакше.');return true};
- const count=()=>{S.games++;S.hist=[{mv:g.history(),side:S.side,d:day(),r:g.in_checkmate()?(mine()?0:2):1},...S.hist].slice(0,8);if(g.in_checkmate()&&!mine())S.wins++;save()};
+  say(win?'good':'',g.in_checkmate()?(win?'Мат! Перемога твоя':'Мат. Цього разу сильніший бот'):'Нічия',win?(OPP[S.opp+1]?`Наступний суперник: ${OPP[S.opp+1].n}, ${OPP[S.opp+1].e}.`:'Ти переміг найсильнішого суперника!'):S.opp&&S.hist.slice(0,2).filter(h=>h.r===0&&h.o===S.opp).length>1?`Важко? Спробуй суперника ${OPP[S.opp-1].n}, а цю партію розбери.`:'Розбери партію й подивись, де можна було інакше.');return true};
+ const count=()=>{S.games++;S.hist=[{mv:g.history(),side:S.side,d:day(),o:S.opp,r:g.in_checkmate()?(mine()?0:2):1},...S.hist].slice(0,8);if(g.in_checkmate()&&!mine()){S.wins++;S.beat[S.opp]=1}save()};
  function reply(warn){
-  busy=true;draw();
-  timer=setTimeout(()=>{if(my!==run)return;const v=think(g,S.bot);g.move(v);busy=false;store();draw();
-   if(over())return count();
+  busy=true;draw();const id=++tk;
+  timer=setTimeout(async()=>{if(my!==run||id!==tk)return;let v=null;
+   try{await Eng.start();if(id===tk)v=await Eng.pick(g.fen(),OPP[S.opp],g.history().length)}catch(e){}
+   if(my!==run||id!==tk)return;v=v&&g.move({from:v.slice(0,2),to:v.slice(2,4),promotion:v[4]||'q'})||g.move(think(g,Math.min(2,S.opp)));busy=false;store();draw();
+   if(g.game_over()){count();over();return}
    if(warn&&v.to===warn.to)say('no',`Бот забрав: ${NAME[warn.captured]} ${warn.to}`,'Ця фігура була під боєм. Можеш повернути хід.');
    else if(g.in_check())say('no','Тобі шах','Відійди королем, закрийся або забери фігуру.');
    else say('','Твій хід','Перевір, чи всі твої фігури захищені.')},warn?1500:450)}
  function mv(v){g.move(v);store();ask(false);
-  if(g.game_over()){draw();over();return count()}
-  const w=loose(g);
+  if(g.game_over()){draw();count();over();return}
+  const w=S.opp<4?loose(g):null;
   if(w)say('no',`Обережно: ${NAME[w.captured]} ${w.to} під боєм`,'Встигнеш повернути хід, поки бот думає.');else say('','Бот думає…');
   reply(w)}
- $('#u').onclick=()=>{const own=S.side==='w'?0:1;if(g.history().length<=own)return;clearTimeout(timer);busy=false;g.undo();if(!mine())g.undo();store();draw();ask(g.history().length<=own);say('','Хід повернуто','Спробуй інший план.')};
+ $('#u').onclick=()=>{const own=S.side==='w'?0:1;if(g.history().length<=own)return;clearTimeout(timer);tk++;busy=false;g.undo();if(!mine())g.undo();store();draw();ask(g.history().length<=own);say('','Хід повернуто','Спробуй інший план.')};
  $('#w').onclick=()=>{ask(true);say('','Нова партія','Обери колір, і почнемо спочатку.')};
- const start=c=>{clearTimeout(timer);busy=false;S.side=c==='r'?(Math.random()<.5?'w':'b'):c;g.reset();store();ask(S.side==='w');
+ const start=c=>{clearTimeout(timer);tk++;busy=false;S.side=c==='r'?(Math.random()<.5?'w':'b'):c;g.reset();store();ask(S.side==='w');
   if(S.side==='w'){draw();say('','Твій хід','Почни з центру: e4 або d4.')}else{say('','Ти граєш чорними','Бот ходить першим.');reply()}};
  m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>start(b.dataset.c));
- m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.bot=+b.dataset.k;save();seg()});
+ m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.opp=+b.dataset.k;save();seg();$('#who').textContent=`${OPP[S.opp].n}. ${S.side==='w'?'Ти граєш білими':'Ти граєш чорними'}`;if(!busy&&!g.game_over())say('',`Суперник: ${OPP[S.opp].n}`,g.history().length?'Він продовжить цю партію. Або почни нову.':'Твій хід.')});
  seg();ask(!g.history().length);store();draw();
  if(!over()){if(!mine())reply();else say('','Твій хід',g.history().length?'Продовжуємо партію.':'Почни з центру: e4 або d4.')}
 }
@@ -2532,27 +2538,34 @@ function unpack(t){
  const keep=(q,f)=>Object.fromEntries(Object.keys(q||{}).filter(f).map(k=>[k,1]));
  const lines=THEORY.flatMap(o=>o.v.map((v,i)=>key(o,i))),sn=a=>Array.isArray(a)&&a.length&&a.every(x=>typeof x==='string'&&/^[A-Za-z0-9+#=-]{2,8}$/.test(x)),dt=d=>/^\d{4}-\d\d-\d\d$/.test(d),sd=x=>x==='b'?'b':'w';
  const my=(Array.isArray(o.my)?o.my:[]).filter(q=>q&&/^[a-z0-9]{1,9}$/.test(q.id)&&new Chess().validate_fen(q.fen).valid&&sn(q.line)&&sn([q.pl])&&new Chess(q.fen).move(q.line[0])).slice(-30).map(q=>({id:q.id,fen:q.fen,line:q.line,side:sd(q.side),pl:q.pl}));
- const hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&sn(h.mv)&&dt(h.d)&&(g=>h.mv.every(x=>g.move(x)))(new Chess())).slice(0,8).map(h=>({mv:h.mv,side:sd(h.side),d:h.d,r:Math.min(num(h.r),2)}));
+ const hist=(Array.isArray(o.hist)?o.hist:[]).filter(h=>h&&sn(h.mv)&&dt(h.d)&&(g=>h.mv.every(x=>g.move(x)))(new Chess())).slice(0,8).map(h=>({mv:h.mv,side:sd(h.side),d:h.d,r:Math.min(num(h.r),2),...(OPP[h.o]?{o:+h.o}:{})}));
  for(const[k,v]of Object.entries(o.rev||{}))if((item(k)||my.some(q=>'G:'+q.id===k))&&v&&/^\d{4}-\d\d-\d\d$/.test(v.d))R[k]={b:Math.min(num(v.b),4),d:v.d};
  return{lvl:LEVELS[o.lvl]?+o.lvl:0,done:keep(o.done,k=>Object.hasOwn(LESSONS,k)),th:keep(o.th,k=>lines.includes(k)),rev:R,day:null,
   log:(Array.isArray(o.log)?o.log:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).slice(-60),tries:num(o.tries),first:num(o.first),games:num(o.games),wins:num(o.wins),
-  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),side:o.side==='b'?'b':'w',my,hist};
+  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),opp:OPP[o.opp]?+o.opp:null,beat:keep(o.beat,k=>!!OPP[k]),side:o.side==='b'?'b':'w',my,hist};
 }
 /* ---------- Розбір партії ---------- */
 // Рушій Stockfish 10 (GPL-3.0) працює окремим процесом у файлі engine.js
-const Eng={w:null,cb:null,
+const Eng={w:null,cb:null,sp:null,q:Promise.resolve(),
+ run(f){const p=this.q.then(()=>{if(!this.w)throw 0;return f()});this.q=p.catch(()=>{});return p},
  boot(f){return new Promise((ok,no)=>{let w;try{w=new Worker(f)}catch(e){return no(e)}
   const t=setTimeout(()=>{w.terminate();no()},9000);w.onerror=e=>{clearTimeout(t);w.terminate();no(e)};
   w.onmessage=e=>{if(String(e.data).startsWith('readyok')){clearTimeout(t);w.onerror=null;w.onmessage=x=>Eng.cb&&Eng.cb(String(x.data));Eng.w=w;ok()}};
   ['uci','setoption name MultiPV value 2','setoption name Contempt value 0','setoption name Analysis Contempt value Off','isready'].forEach(x=>w.postMessage(x))})},
- slow:1,async start(){if(!this.w)await this.boot('engine.js').catch(()=>{this.slow=4;return this.boot('engine-asm.js')})},
+ slow:1,start(){return this.sp||(this.sp=this.boot('engine.js').catch(()=>{this.slow=4;return this.boot('engine-asm.js')}).catch(e=>{this.sp=null;throw e}))},
+ // хід суперника: оцінює всі ходи й «помиляється» на величину, що залежить від рівня
+ pick(fen,o,ply){return this.run(()=>new Promise(ok=>{const L=[],sg=o.s||(ply<8?12:0);
+  this.cb=l=>{const q=l.match(/ multipv (\d+) score (cp|mate) (-?\d+).*? pv (\S+)/);
+   if(q&&!/score \S+ \S+ \w+bound/.test(l))L[q[1]-1]={c:Math.max(-3000,Math.min(3000,q[2]==='cp'?+q[3]:(q[3]>0?1:-1)*(3000-Math.abs(q[3])*20))),v:q[4]};
+   if(l.startsWith('bestmove')){let b=null,m=-1e9;for(const x of L.filter(Boolean)){const c=x.c+(sg?gauss()*sg:0);if(c>m){m=c;b=x.v}}ok(b||l.split(' ')[1])}};
+  this.w.postMessage(`setoption name MultiPV value ${sg>=25?60:sg?6:1}`);this.w.postMessage('position fen '+fen);this.w.postMessage(`go depth ${o.go} movetime 1000`)}))},
  // повертає два найкращі ходи; оцінка завжди з погляду білих
- ask(fen,deep){return new Promise(ok=>{const L=[],s=fen.split(' ')[1]==='w'?1:-1;
+ ask(fen,deep){return this.run(()=>new Promise(ok=>{const L=[],s=fen.split(' ')[1]==='w'?1:-1;
   this.cb=l=>{const q=l.match(/ multipv (\d) score (cp|mate) (-?\d+).*? pv (.+)/);
    if(q&&!/score \S+ \S+ \w+bound/.test(l))L[q[1]-1]={c:s*(q[2]==='cp'?+q[3]:(q[3]>0?1:-1)*(10000-Math.abs(q[3]))),v:q[4].split(' ').slice(0,6)};
    if(l.startsWith('bestmove'))ok(L.filter(Boolean))};
-  this.w.postMessage('position fen '+fen);this.w.postMessage(`go depth ${deep?22:18} movetime ${(deep?1700:800)*this.slow}`)})},
- stop(){if(this.w){this.w.terminate();this.w=null}}};
+  this.w.postMessage('setoption name MultiPV value 2');this.w.postMessage('position fen '+fen);this.w.postMessage(`go depth ${deep?22:18} movetime ${(deep?1700:800)*this.slow}`)}))},
+ stop(){if(this.w)this.w.terminate();this.w=null;this.sp=null;this.q=Promise.resolve()}};
 const KIND={
  brill:['!!','Алмазний хід','#1f8fa8'],great:['!','Чудовий хід','#3f6fae'],best:['★','Найкращий хід','#4f7f35'],fine:['✓','Сильний хід','#6f8f3f'],good:['+','Добрий хід','#7c7a55'],book:['Т','Теорія','#8a5526'],
  inac:['?!','Неточність','#a87408'],mist:['?','Помилка','#c25a14'],miss:['×','Втрачений шанс','#a8476f'],blun:['??','Груба помилка','#b3203a']};
@@ -2695,7 +2708,7 @@ function walk(G,R,k,only){
 
 function stats(){
  tabs('stats');const L=LEVELS[S.lvl],all=Object.keys(LESSONS).length;
- show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div></div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.8.</p></div>`);
+ show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div>${Object.keys(S.beat).length?`<div class="num">Найсильніший переможений<strong style="font-size:22px;text-align:right">${OPP[Math.max(...Object.keys(S.beat))].n}</strong></div>`:''}</div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. Сила суперників приблизна: її виміряно в партіях між програмами, на Chess.com числа можуть відрізнятися. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.9.</p></div>`);
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.v;save();stats()});
  $('#t').onclick=()=>steps(TEST,'test');
  $('#cp').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);$('#cm').textContent='Скопійовано. Встав код у Нотатки.'}catch(e){$('#code').value=c;$('#code').select();$('#cm').textContent='Код у полі: виділи та скопіюй його.'}};
