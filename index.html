@@ -34,6 +34,7 @@ main{flex:1;display:flex;flex-direction:column}
 .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;user-select:none;-webkit-user-select:none}
 .board button{position:relative;padding:0;aspect-ratio:1;background:repeating-linear-gradient(92deg,#8a552512 0 2px,#0000 2px 7px,#8a55250d 7px 8px,#0000 8px 13px) var(--lt)}
 .board .d{background-color:var(--dk)}.board .last{box-shadow:inset 0 0 0 99px #f0962a66}
+.board .opp{box-shadow:inset 0 0 0 99px #1f8fa866}.board .opp.to{box-shadow:inset 0 0 0 4px #14748a,inset 0 0 0 99px #1f8fa88c}
 .board .sel{box-shadow:inset 0 0 0 99px #f0962acc}
 .board .mark{box-shadow:inset 0 0 0 4px #f0962a}
 .board{position:relative}.board button svg{position:absolute;inset:1%;width:98%;height:98%}
@@ -2244,7 +2245,7 @@ const flee=g=>{const M=g.moves({verbose:true}),c=q=>{const x='abcdefgh'.indexOf(
 const pc=(t,w)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${w?'w':'b'}${t}"/></svg>`;
 const $=s=>document.querySelector(s),m=$('#m'),n=$('#n');
 const KEY='chessschool1';
-let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w',my:[],hist:[],opp:null,beat:{}};
+let S={lvl:null,done:{},th:{},rev:{},day:null,log:[],tries:0,first:0,games:0,wins:0,mv:[],bot:0,side:'w',my:[],hist:[],opp:null,beat:{},snd:true};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Інтервальне повторення: b — сходинка, d — коли повернути
@@ -2275,8 +2276,40 @@ const F='abcdefgh';
 const STAR='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20l9 20 22 2-17 15 5 22-19-12-19 12 5-22-17-15 22-2z" fill="#ffd15c" stroke="#7a4510" stroke-width="4" stroke-linejoin="round"/></svg>';
 let run=0;
 
+// Звук дерев'яних фігур створюється в браузері, без аудіофайлів
+const Snd={c:null,n:null,
+ wake(){if(!S.snd)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  if(!this.c){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+   const c=this.c=new A(),b=this.n=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(this.c.state!=='running')this.c.resume().catch(()=>{})}catch(e){}},
+ env(t,v,len){const g=this.c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(this.c.destination);return g},
+ knock(t,v,f){const c=this.c,s=c.createBufferSource(),q=c.createBiquadFilter();s.buffer=this.n;q.type='bandpass';q.frequency.value=f;q.Q.value=1.6;s.connect(q).connect(this.env(t,v*1.5,.055));s.start(t);s.stop(t+.08);
+  const o=c.createOscillator();o.frequency.setValueAtTime(f*.24,t);o.frequency.exponentialRampToValueAtTime(f*.13,t+.08);o.connect(this.env(t,v*.9,.1));o.start(t);o.stop(t+.12)},
+ tone(t,v,f,len){const o=this.c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(this.env(t,v,len));o.start(t);o.stop(t+len)},
+ play(k){if(!S.snd||!this.c)return;try{const t=this.c.currentTime+.01;this.last=k;
+  if(k==='take'){this.knock(t,.5,1500);this.knock(t+.07,.6,800)}else this.knock(t,.5,950);
+  if(k==='check'){this.tone(t+.06,.13,659,.22);this.tone(t+.15,.11,880,.26)}
+  if(k==='mate')[523,659,784,1047].forEach((f,i)=>this.tone(t+.08+i*.1,.13,f,.4))}catch(e){}}};
+['touchend','click','keydown'].forEach(x=>addEventListener(x,()=>Snd.wake(),{capture:true,passive:true}));
+const ICO=on=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${on?'<path d="M16 9q2 3 0 6M19 6q4 6 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+const sndBtn=b=>{const f=()=>{b.innerHTML=ICO(S.snd)+(b.dataset.t?(S.snd?'Звук увімкнено':'Звук вимкнено'):'');b.setAttribute('aria-label',S.snd?'Вимкнути звук':'Увімкнути звук')};f();b.onclick=()=>{S.snd=!S.snd;save();f();Snd.wake();if(S.snd)setTimeout(()=>Snd.play('move'),60)}};
+// що було на дошці до цього: щоб озвучити й показати рух саме нового ходу
+let was=null;
+function moved(el,g,o){
+ const now={};for(let r=1;r<9;r++)for(const f of F){const p=g.get(f+r);if(p)now[f+r]=p.color+p.type}
+ const old=was&&was.run===run?was.now:null;was={run,now};
+ if(!old||!o.last)return;const[a,b]=o.last,p=now[b];
+ if(!p||!old[a]||now[a]===old[a]||old[b]===p||old[a][0]!==p[0])return;
+ const less=Object.keys(now).length<Object.keys(old).length;let k=less?'take':'move';
+ try{if(g.in_checkmate())k='mate';else if(g.in_check())k='check'}catch(e){}
+ Snd.play(k);
+ const A=el.querySelector(`[data-q=${a}]`),B=el.querySelector(`[data-q=${b}]`),v=B&&[...B.querySelectorAll('svg')].pop();
+ if(!v||!v.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();B.style.zIndex=3;
+ const an=v.animate([{transform:`translate(${x.left-y.left}px,${x.top-y.top}px)`},{transform:'none'}],{duration:200,easing:'ease-out'});an.onfinish=()=>B.style.zIndex='';
+}
 function board(el,g,o={}){
- let sel=null;
+ let sel=null;const lp=o.last&&g.get(o.last[1]),foe=!!lp&&lp.color!==(o.side||'w');
  const draw=()=>{
   const can=sel?g.moves({square:sel,verbose:true}).map(x=>x.to):[];
   let h='';
@@ -2285,7 +2318,7 @@ function board(el,g,o={}){
    const r=B?y+1:8-y,f=B?7-z:z;
    const q=F[f]+r,p=g.get(q),c=[],st=o.stars&&o.stars.includes(q);
    if((f+r)%2)c.push('d');
-   if(o.last&&o.last.includes(q))c.push('last');
+   if(o.last&&o.last.includes(q))c.push(foe?'opp':'last');if(foe&&q===o.last[1])c.push('to');
    if(o.mark&&o.mark.includes(q))c.push('mark');
    if(q===sel)c.push('sel');
    if(can.includes(q))c.push('can');if(p)c.push('has');
@@ -2307,7 +2340,7 @@ function board(el,g,o={}){
   }
   const me=o.side||'w';sel=p&&(!o.who||p.type===o.who)&&p.color===me&&g.turn()===me&&sel!==q?q:null;draw();
  };
- draw();
+ draw();moved(el,g,o);
 }
 
 const TABS=[['learn','Навчання','n'],['theory','Теорія','b'],['play','Гра','k'],['stats','Прогрес','p']];
@@ -2472,7 +2505,8 @@ function play(){
  if(!OPP[S.opp]){S.opp=S.games?[0,2,3][S.bot]??2:[0,1,2,3,5,6][S.lvl]??1;save()}
  tabs('play');const g=new Chess();
  for(const x of S.mv)if(!g.move(x))break;
- show(`<div class="top pad"><h2>Партія</h2><p class="soft" id="who"></p></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><button class="go" id="rv" hidden>Розібрати партію</button><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div><b>Суперник</b><div class="mv vr" id="op" style="margin:6px -16px 0" role="group" aria-label="Суперник">${OPP.map((o,i)=>`<button data-k="${i}">${o.n}, ${o.e}${S.beat[i]?' ✓':''}</button>`).join('')}</div></div>${S.hist.length?`<div><h3>Останні партії</h3>${S.hist.map((h,i)=>`<button class="op" data-h="${i}"><b>${['Поразка','Нічия','Перемога'][h.r]}</b><span>${h.d.slice(8)}.${h.d.slice(5,7)}</span><small>${OPP[h.o]?OPP[h.o].n+'. ':''}${h.side==='w'?'Білими':'Чорними'}, ходів: ${Math.ceil(h.mv.length/2)}. Розібрати</small></button>`).join('')}</div>`:''}</div>`);
+ show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 44px;align-items:center"><div><h2>Партія</h2><p class="soft" id="who"></p></div><button id="sn" style="height:44px;display:grid;place-items:center"></button></div><div class="board" id="b"></div><div class="pad stackv"><div class="say" id="s" aria-live="polite"></div><button class="go" id="rv" hidden>Розібрати партію</button><div id="col" class="stackv" style="gap:6px"><b>Яким кольором граєш?</b><div class="seg" role="group" aria-label="Колір">${[['w','Білими'],['b','Чорними'],['r','Випадково']].map(([c,t])=>`<button data-c="${c}">${t}</button>`).join('')}</div></div><div class="two"><button id="u">Повернути хід</button><button id="w">Нова партія</button></div><div><b>Суперник</b><div class="mv vr" id="op" style="margin:6px -16px 0" role="group" aria-label="Суперник">${OPP.map((o,i)=>`<button data-k="${i}">${o.n}, ${o.e}${S.beat[i]?' ✓':''}</button>`).join('')}</div></div>${S.hist.length?`<div><h3>Останні партії</h3>${S.hist.map((h,i)=>`<button class="op" data-h="${i}"><b>${['Поразка','Нічия','Перемога'][h.r]}</b><span>${h.d.slice(8)}.${h.d.slice(5,7)}</span><small>${OPP[h.o]?OPP[h.o].n+'. ':''}${h.side==='w'?'Білими':'Чорними'}, ходів: ${Math.ceil(h.mv.length/2)}. Розібрати</small></button>`).join('')}</div>`:''}</div>`);
+ sndBtn($('#sn'));
  $('#rv').onclick=()=>review({mv:g.history(),side:S.side});
  m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>review(S.hist[b.dataset.h]));
  const my=run;let last=null,busy=false,timer,tk=0;Eng.start().catch(()=>{});
@@ -2492,8 +2526,8 @@ function play(){
    if(my!==run||id!==tk)return;v=v&&g.move({from:v.slice(0,2),to:v.slice(2,4),promotion:v[4]||'q'})||g.move(think(g,Math.min(2,S.opp)));busy=false;store();draw();
    if(g.game_over()){count();over();return}
    if(warn&&v.to===warn.to)say('no',`Бот забрав: ${NAME[warn.captured]} ${warn.to}`,'Ця фігура була під боєм. Можеш повернути хід.');
-   else if(g.in_check())say('no','Тобі шах','Відійди королем, закрийся або забери фігуру.');
-   else say('','Твій хід','Перевір, чи всі твої фігури захищені.')},warn?1500:450)}
+   else if(g.in_check())say('no',`${fig(g.history().pop())} Тобі шах`,'Відійди королем, закрийся або забери фігуру.');
+   else say('',`${OPP[S.opp].n}: ${fig(g.history().pop())}. Твій хід`,'Перевір, чи всі твої фігури захищені.')},warn?1500:450)}
  function mv(v){g.move(v);store();ask(false);
   if(g.game_over()){draw();count();over();return}
   const w=S.opp<4?loose(g):null;
@@ -2570,7 +2604,7 @@ function unpack(t){
  for(const[k,v]of Object.entries(o.rev||{}))if((item(k)||my.some(q=>'G:'+q.id===k))&&v&&/^\d{4}-\d\d-\d\d$/.test(v.d))R[k]={b:Math.min(num(v.b),4),d:v.d};
  return{lvl:LEVELS[o.lvl]?+o.lvl:0,done:keep(o.done,k=>Object.hasOwn(LESSONS,k)),th:keep(o.th,k=>lines.includes(k)),rev:R,day:null,
   log:(Array.isArray(o.log)?o.log:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).slice(-60),tries:num(o.tries),first:num(o.first),games:num(o.games),wins:num(o.wins),
-  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),opp:OPP[o.opp]?+o.opp:null,beat:keep(o.beat,k=>!!OPP[k]),side:o.side==='b'?'b':'w',my,hist};
+  mv:(Array.isArray(o.mv)?o.mv:[]).filter(x=>typeof x==='string').slice(0,600),bot:Math.min(num(o.bot),2),opp:OPP[o.opp]?+o.opp:null,beat:keep(o.beat,k=>!!OPP[k]),snd:o.snd!==false,side:o.side==='b'?'b':'w',my,hist};
 }
 /* ---------- Розбір партії ---------- */
 // Рушій Stockfish 10 (GPL-3.0) працює окремим процесом у файлі engine.js
@@ -2736,9 +2770,9 @@ function walk(G,R,k,only){
 
 function stats(){
  tabs('stats');const L=LEVELS[S.lvl],all=Object.keys(LESSONS).length;
- show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div>${Object.keys(S.beat).length?`<div class="num">Найсильніший переможений<strong style="font-size:22px;text-align:right">${OPP[Math.max(...Object.keys(S.beat))].n}</strong></div>`:''}</div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. Сила суперників приблизна: її виміряно в партіях між програмами, на Chess.com числа можуть відрізнятися. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.10.</p></div>`);
+ show(`<div class="top pad" style="display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px"><div><h1>${L.n}</h1><p class="soft">Орієнтовно ${L.r} на Chess.com</p></div>${pc(L.p,true)}</div><div class="pad stackv"><div><div class="num">Уроків пройдено<strong>${Object.keys(S.done).length} з ${all}</strong></div><div class="num">Вправи з першої спроби<strong>${S.tries?Math.round(S.first/S.tries*100)+'%':'ще немає'}</strong></div><div class="num">Вивчено з теорії<strong>${THEORY.reduce((a,o)=>a+known(o),0)} з ${THEORY.reduce((a,o)=>a+o.v.length,0)}</strong></div><div class="num">Днів тренувань поспіль<strong>${streak()}</strong></div><div class="num">Партій зіграно<strong>${S.games}</strong></div><div class="num">Перемог<strong>${S.wins}</strong></div>${Object.keys(S.beat).length?`<div class="num">Найсильніший переможений<strong style="font-size:22px;text-align:right">${OPP[Math.max(...Object.keys(S.beat))].n}</strong></div>`:''}</div><h3>Мій рівень</h3><div class="seg">${LEVELS.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===S.lvl}">${l.r}</button>`).join('')}</div><button class="alt" id="sn" data-t="1" style="display:flex;gap:10px;align-items:center;justify-content:center;text-decoration:none"></button><button class="alt" id="t">Пройти тест ще раз</button><h3>Резервна копія</h3><p class="soft">Скопіюй код і збережи в Нотатках. Ним можна відновити прогрес або перенести його на інший телефон.</p><button class="les" id="cp" style="justify-content:center;margin:0">Скопіювати код прогресу</button><label for="code">Відновити з коду</label><textarea id="code" rows="2" placeholder="Встав код, що починається з CS1" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="les" id="rs" style="justify-content:center;margin:0">Відновити</button><p id="cm" aria-live="polite"></p><p class="soft" style="font-size:14px">Прогрес зберігається лише на цьому пристрої. Сила суперників приблизна: її виміряно в партіях між програмами, на Chess.com числа можуть відрізнятися. ChessSchool не пов'язаний із Chess.com. Розбір партій робить рушій Stockfish 10, ліцензія GPL-3.0, <a href="https://github.com/niklasf/stockfish.js" style="color:inherit">вихідний код</a>. Версія ChessSchool: 1.11.</p></div>`);
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.v;save();stats()});
- $('#t').onclick=()=>steps(TEST,'test');
+ sndBtn($('#sn'));$('#t').onclick=()=>steps(TEST,'test');
  $('#cp').onclick=async()=>{const c=pack();try{await navigator.clipboard.writeText(c);$('#cm').textContent='Скопійовано. Встав код у Нотатки.'}catch(e){$('#code').value=c;$('#code').select();$('#cm').textContent='Код у полі: виділи та скопіюй його.'}};
  let sure=false;
  $('#rs').onclick=()=>{let N;try{N=unpack($('#code').value)}catch(e){$('#cm').textContent='Це не схоже на код прогресу. Перевір, чи скопіювався він повністю.';return}
